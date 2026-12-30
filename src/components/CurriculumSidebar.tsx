@@ -45,8 +45,8 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
     G4: true,
     G5: true,
     G6: true,
-    G7: false,
-    G8: false,
+    G7: true,
+    G8: true,
     G9: true,
   });
 
@@ -72,7 +72,7 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
             <span>1～9 年级数学课本导航</span>
           </div>
           <p className="text-[11px] text-slate-500 mt-0.5">
-            小学 1-6 年级 20 单元已全量铺满｜已探索 {studiedCount}/{modules.length}
+            1-9 年级全 {modules.length} 单元已铺满｜已探索 {studiedCount}/{modules.length}
           </p>
         </div>
         <button

@@ -509,7 +509,7 @@ export const App: React.FC = () => {
       </div>
 
       <footer className="py-3 px-4 text-center text-xs text-slate-400 border-t border-slate-200/60">
-        悟理沙盒 SparkSandbox V2.0 · 小学1-6年级全知识点覆盖 + 四步防坑温习闭环（MIT License）
+        悟理沙盒 SparkSandbox V3.0 · 小学1年级至初中9年级全34单元覆盖 + 四步防坑温习闭环（MIT License）
       </footer>
 
       {rhythmPhase === 'resting' && (
