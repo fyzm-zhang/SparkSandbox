@@ -1,13 +1,42 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { TOPIC_MODULES } from './modules/registry';
-import type { PresetItem, RhythmConfig, TopicModule } from './types/sandbox';
+import { Gamepad2, AlertTriangle, ShieldCheck, Award } from 'lucide-react';
+import { JUNIOR_HIGH_ROADMAP_PREVIEWS, TOPIC_MODULES } from './modules/registry';
+import type {
+  AllLearningProgress,
+  PitfallItem,
+  PresetItem,
+  RhythmConfig,
+  TopicModule,
+  TrapQuestion,
+} from './types/sandbox';
 import { HeaderBar } from './components/HeaderBar';
+import { CurriculumSidebar } from './components/CurriculumSidebar';
 import { ParameterPanel } from './components/ParameterPanel';
 import { QuestCardPanel } from './components/QuestCardPanel';
+import { PitfallPanel } from './components/PitfallPanel';
+import { TrapQuizPanel } from './components/TrapQuizPanel';
+import { LearningReportPanel } from './components/LearningReportPanel';
 import { RestOverlay } from './components/RestOverlay';
 import { soundEngine } from './utils/sound';
+import {
+  createEmptyModuleProgress,
+  loadAllProgress,
+  loadLearnerName,
+  saveAllProgress,
+  saveLearnerName,
+} from './utils/storage';
+import {
+  exportAllStudiedSummaryHtml,
+  exportModuleHtmlReport,
+  exportModuleMarkdownReport,
+} from './utils/reportExporter';
 
-function getInitialParamsForModule(mod: TopicModule, questId: string | null): Record<string, number> {
+type LearningStepTab = 'explore' | 'pitfalls' | 'traps' | 'report';
+
+function getInitialParamsForModule(
+  mod: TopicModule,
+  questId: string | null
+): Record<string, number> {
   const quest = mod.quests.find((q) => q.id === questId);
   if (quest) {
     return { ...quest.initialParams };
@@ -24,9 +53,14 @@ export const App: React.FC = () => {
   const activeModule =
     TOPIC_MODULES.find((m) => m.id === activeModuleId) ?? TOPIC_MODULES[0];
 
+  const [allProgress, setAllProgress] = useState<AllLearningProgress>(() => loadAllProgress());
+  const [learnerName, setLearnerName] = useState<string>(() => loadLearnerName());
+
   const firstQuestId = activeModule.quests[0]?.id ?? null;
   const [activeQuestId, setActiveQuestId] = useState<string | null>(firstQuestId);
-  const [solvedIds, setSolvedIds] = useState<string[]>([]);
+  const [activeTab, setActiveTab] = useState<LearningStepTab>('explore');
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
+
   const [params, setParams] = useState<Record<string, number>>(() =>
     getInitialParamsForModule(activeModule, firstQuestId)
   );
@@ -34,7 +68,7 @@ export const App: React.FC = () => {
   const [presetNote, setPresetNote] = useState<string | null>(null);
   const [muted, setMuted] = useState<boolean>(false);
 
-  // 学习与休息防沉迷番茄钟状态（默认学习 20 分钟、休息 5 分钟）
+  // 防沉迷番茄钟状态
   const [rhythmConfig, setRhythmConfig] = useState<RhythmConfig>({
     studyMinutes: 20,
     restMinutes: 5,
@@ -45,8 +79,39 @@ export const App: React.FC = () => {
   const [restSecondsLeft, setRestSecondsLeft] = useState<number>(5 * 60);
   const [isTimerPaused, setIsTimerPaused] = useState<boolean>(false);
 
+  const currentModuleProgress =
+    allProgress[activeModule.id] ?? createEmptyModuleProgress();
+  const solvedIds = currentModuleProgress.solvedQuestIds;
   const activeQuest = activeModule.quests.find((q) => q.id === activeQuestId) ?? null;
   const isCurrentQuestSolved = activeQuest ? solvedIds.includes(activeQuest.id) : false;
+
+  // 持久化学习进度
+  useEffect(() => {
+    saveAllProgress(allProgress);
+  }, [allProgress]);
+
+  const handleChangeLearnerName = (name: string) => {
+    setLearnerName(name);
+    saveLearnerName(name);
+  };
+
+  // 更新当前知识点的进度辅助函数
+  const updateModuleProgress = useCallback(
+    (
+      modId: string,
+      updater: (prev: typeof currentModuleProgress) => typeof currentModuleProgress
+    ) => {
+      setAllProgress((prevAll) => {
+        const base = prevAll[modId] ?? createEmptyModuleProgress();
+        const updated = updater(base);
+        return {
+          ...prevAll,
+          [modId]: { ...updated, updatedAt: new Date().toISOString() },
+        };
+      });
+    },
+    []
+  );
 
   // 切换知识点模块
   const handleSelectModule = (id: string) => {
@@ -55,12 +120,13 @@ export const App: React.FC = () => {
     const nextFirstQuest = nextMod.quests[0]?.id ?? null;
     setActiveModuleId(id);
     setActiveQuestId(nextFirstQuest);
+    setActiveTab('explore');
     setParams(getInitialParamsForModule(nextMod, nextFirstQuest));
     setLastChangedKey(null);
     setPresetNote(null);
   };
 
-  // 切换关卡或进入自由探索模式
+  // 切换探究小关卡或进入自由探索模式
   const handleSelectQuest = (questId: string | null) => {
     setActiveQuestId(questId);
     setPresetNote(null);
@@ -73,7 +139,7 @@ export const App: React.FC = () => {
     }
   };
 
-  // 参数变更并实时检测闯关是否成功
+  // 参数变更并实时判定探究关卡是否达成
   const handleParamChange = useCallback(
     (key: string, value: number) => {
       setPresetNote(null);
@@ -85,18 +151,20 @@ export const App: React.FC = () => {
           !solvedIds.includes(activeQuest.id) &&
           activeQuest.checkSuccess(next)
         ) {
-          setSolvedIds((old) =>
-            old.includes(activeQuest.id) ? old : [...old, activeQuest.id]
-          );
+          updateModuleProgress(activeModule.id, (prog) => ({
+            ...prog,
+            solvedQuestIds: prog.solvedQuestIds.includes(activeQuest.id)
+              ? prog.solvedQuestIds
+              : [...prog.solvedQuestIds, activeQuest.id],
+          }));
           soundEngine.playSuccessChime();
         }
         return next;
       });
     },
-    [activeQuest, solvedIds]
+    [activeQuest, solvedIds, activeModule.id, updateModuleProgress]
   );
 
-  // 应用趣味预设场景时自动切入自由探索模式，避免误通关剧透
   const handleApplyPreset = (preset: PresetItem) => {
     setActiveQuestId(null);
     setParams({ ...preset.values });
@@ -104,19 +172,90 @@ export const App: React.FC = () => {
     setPresetNote(preset.note);
   };
 
-  // 重置当前模式参数（若在关卡中，允许重新挑战）
   const handleResetParams = () => {
     setPresetNote(null);
     setLastChangedKey(null);
     if (activeQuest) {
-      setSolvedIds((prev) => prev.filter((id) => id !== activeQuest.id));
+      updateModuleProgress(activeModule.id, (prog) => ({
+        ...prog,
+        solvedQuestIds: prog.solvedQuestIds.filter((id) => id !== activeQuest.id),
+      }));
       setParams({ ...activeQuest.initialParams });
     } else {
       setParams(getInitialParamsForModule(activeModule, null));
     }
   };
 
-  // 番茄钟计时器主循环
+  // 易错点阅读与画布投射
+  const handleMarkPitfallRead = (pitfallId: string) => {
+    updateModuleProgress(activeModule.id, (prog) => ({
+      ...prog,
+      readPitfallIds: prog.readPitfallIds.includes(pitfallId)
+        ? prog.readPitfallIds
+        : [...prog.readPitfallIds, pitfallId],
+    }));
+  };
+
+  const handleProjectPitfallToCanvas = (pitfall: PitfallItem) => {
+    if (!pitfall.demoParams) return;
+    setActiveQuestId(null);
+    setParams({ ...pitfall.demoParams });
+    setPresetNote(pitfall.demoNote ?? `📖 正在演示易错实例：${pitfall.title}`);
+    soundEngine.playLaunchPop();
+  };
+
+  // 陷阱题作答与首次错因记录
+  const handleSelectTrapOption = (trap: TrapQuestion, optionId: string) => {
+    const opt = trap.options.find((o) => o.id === optionId);
+    if (!opt) return;
+
+    if (opt.isCorrect) {
+      soundEngine.playSuccessChime();
+    } else {
+      soundEngine.playLaunchPop();
+    }
+
+    updateModuleProgress(activeModule.id, (prog) => {
+      const existing = prog.trapAttempts[trap.id];
+      if (!existing) {
+        return {
+          ...prog,
+          trapAttempts: {
+            ...prog.trapAttempts,
+            [trap.id]: {
+              questionId: trap.id,
+              firstOptionId: optionId,
+              latestOptionId: optionId,
+              fellIntoTrapOnFirstTry: !opt.isCorrect,
+              isNowSolved: opt.isCorrect,
+              attemptCount: 1,
+            },
+          },
+        };
+      }
+      return {
+        ...prog,
+        trapAttempts: {
+          ...prog.trapAttempts,
+          [trap.id]: {
+            ...existing,
+            latestOptionId: optionId,
+            isNowSolved: existing.isNowSolved || opt.isCorrect,
+            attemptCount: existing.attemptCount + 1,
+          },
+        },
+      };
+    });
+  };
+
+  const handleDemoTrapOnCanvas = (demoParams: Record<string, number>, title: string) => {
+    setActiveQuestId(null);
+    setParams({ ...demoParams });
+    setPresetNote(`🔎 已在画布摆出【${title}】情境，观察图像找找线索吧！`);
+    soundEngine.playLaunchPop();
+  };
+
+  // 番茄钟计时循环
   useEffect(() => {
     const timer = window.setInterval(() => {
       if (rhythmPhase === 'studying') {
@@ -134,7 +273,6 @@ export const App: React.FC = () => {
         setRestSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
       }
     }, 1000);
-
     return () => window.clearInterval(timer);
   }, [rhythmPhase, isTimerPaused, rhythmConfig.restMinutes]);
 
@@ -167,14 +305,48 @@ export const App: React.FC = () => {
   };
 
   const CanvasComponent = activeModule.CanvasComponent;
+  const solvedTrapsCount = activeModule.traps.filter(
+    (t) => currentModuleProgress.trapAttempts[t.id]?.isNowSolved
+  ).length;
+
+  const STEP_TABS: {
+    id: LearningStepTab;
+    label: string;
+    badge: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }[] = [
+    {
+      id: 'explore',
+      label: '1.动手闯关',
+      badge: `${solvedIds.length}/${activeModule.quests.length}`,
+      icon: Gamepad2,
+    },
+    {
+      id: 'pitfalls',
+      label: '2.易错避坑',
+      badge: `${activeModule.pitfalls.length}例`,
+      icon: AlertTriangle,
+    },
+    {
+      id: 'traps',
+      label: '3.陷阱挑战',
+      badge: `${solvedTrapsCount}/${activeModule.traps.length}`,
+      icon: ShieldCheck,
+    },
+    {
+      id: 'report',
+      label: '4.成果报告',
+      badge: '导出',
+      icon: Award,
+    },
+  ];
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F5F0] text-slate-800">
-      {/* 顶部栏：模块标题 + 音效控制 + 学习/休息节奏守护番茄钟 */}
       <HeaderBar
-        modules={TOPIC_MODULES}
         activeModule={activeModule}
-        onSelectModule={handleSelectModule}
+        totalModulesCount={TOPIC_MODULES.length}
+        onOpenMobileCurriculum={() => setMobileSidebarOpen(true)}
         muted={muted}
         onToggleMute={handleToggleMute}
         secondsLeft={studySecondsLeft}
@@ -186,56 +358,160 @@ export const App: React.FC = () => {
         onUpdateRhythmConfig={handleUpdateRhythmConfig}
       />
 
-      {/* 主工作台：桌面端左画布右控制栏，iPad 平板竖屏自适应为上画布 + 下双栏触控台 */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
-        <div className="mb-4">
-          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-            {activeModule.title}
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1">{activeModule.subtitle}</p>
-        </div>
+      <div className="flex-1 flex max-w-[1440px] w-full mx-auto">
+        {/* 左侧：1～9 年级课本目录树（大屏常驻，平板与小屏抽屉滑出） */}
+        <CurriculumSidebar
+          modules={TOPIC_MODULES}
+          roadmapPreviews={JUNIOR_HIGH_ROADMAP_PREVIEWS}
+          activeModule={activeModule}
+          allProgress={allProgress}
+          onSelectModule={handleSelectModule}
+          onExportTotalReport={() =>
+            exportAllStudiedSummaryHtml(TOPIC_MODULES, allProgress, learnerName)
+          }
+          mobileOpen={mobileSidebarOpen}
+          onCloseMobile={() => setMobileSidebarOpen(false)}
+        />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
-          {/* 左侧 / 上方：实时动态交互画布 */}
-          <div className="lg:col-span-7">
-            <CanvasComponent
-              params={params}
-              onParamChange={handleParamChange}
-              activeQuest={activeQuest}
-              isQuestSolved={isCurrentQuestSolved}
-              lastChangedKey={lastChangedKey}
-              presetNote={presetNote}
-            />
+        {/* 右侧主沙盒工作台 */}
+        <main className="flex-1 min-w-0 px-3 sm:px-6 py-4 sm:py-6">
+          <div className="mb-4">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-sky-700 mb-1">
+              <span>{activeModule.subject}</span>
+              <span>•</span>
+              <span>{activeModule.grade}</span>
+              <span>•</span>
+              <span>{activeModule.chapter}</span>
+            </div>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+              {activeModule.title}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 mt-1">{activeModule.subtitle}</p>
           </div>
 
-          {/* 右侧 / 下方：iPad 竖屏 (md) 自动并排展示闯关卡片与大尺寸滑块面板，大屏桌面垂直堆叠 */}
-          <div className="lg:col-span-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
-            <QuestCardPanel
-              quests={activeModule.quests}
-              activeQuestId={activeQuestId}
-              solvedIds={solvedIds}
-              params={params}
-              onSelectQuest={handleSelectQuest}
-            />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+            {/* 左栏/上方：动态交互画布（在任何学习步骤下都保持可见，随时联动验证！） */}
+            <div className="lg:col-span-7 space-y-4">
+              <CanvasComponent
+                params={params}
+                onParamChange={handleParamChange}
+                activeQuest={activeTab === 'explore' ? activeQuest : null}
+                isQuestSolved={isCurrentQuestSolved}
+                lastChangedKey={lastChangedKey}
+                presetNote={presetNote}
+              />
 
-            <ParameterPanel
-              paramsMeta={activeModule.params}
-              values={params}
-              presets={activeModule.presets}
-              onChange={handleParamChange}
-              onApplyPreset={handleApplyPreset}
-              onReset={handleResetParams}
-            />
+              {/* 当切换到避坑或陷阱挑战标签时，画布下方依然提供参数控制台方便孩子自己动手验证 */}
+              {activeTab !== 'explore' && (
+                <ParameterPanel
+                  paramsMeta={activeModule.params}
+                  values={params}
+                  presets={activeModule.presets}
+                  onChange={handleParamChange}
+                  onApplyPreset={handleApplyPreset}
+                  onReset={handleResetParams}
+                />
+              )}
+            </div>
+
+            {/* 右栏/下方：四步完整学习闭环面板 */}
+            <div className="lg:col-span-5 space-y-4">
+              {/* 四步闭环导航条（44px+ 平板触控友好） */}
+              <div className="bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-2xs grid grid-cols-4 gap-1">
+                {STEP_TABS.map((tab) => {
+                  const Icon = tab.icon;
+                  const active = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`min-h-[46px] px-1.5 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-center transition cursor-pointer ${
+                        active
+                          ? 'bg-sky-600 text-white shadow-xs'
+                          : 'hover:bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1 text-[11px] sm:text-xs font-extrabold">
+                        <Icon className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">{tab.label}</span>
+                      </div>
+                      <span
+                        className={`text-[10px] font-semibold ${
+                          active ? 'text-sky-100' : 'text-slate-400'
+                        }`}
+                      >
+                        {tab.badge}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {activeTab === 'explore' && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
+                  <QuestCardPanel
+                    quests={activeModule.quests}
+                    activeQuestId={activeQuestId}
+                    solvedIds={solvedIds}
+                    params={params}
+                    onSelectQuest={handleSelectQuest}
+                  />
+                  <ParameterPanel
+                    paramsMeta={activeModule.params}
+                    values={params}
+                    presets={activeModule.presets}
+                    onChange={handleParamChange}
+                    onApplyPreset={handleApplyPreset}
+                    onReset={handleResetParams}
+                  />
+                </div>
+              )}
+
+              {activeTab === 'pitfalls' && (
+                <PitfallPanel
+                  pitfalls={activeModule.pitfalls}
+                  readIds={currentModuleProgress.readPitfallIds}
+                  onMarkRead={handleMarkPitfallRead}
+                  onProjectToCanvas={handleProjectPitfallToCanvas}
+                />
+              )}
+
+              {activeTab === 'traps' && (
+                <TrapQuizPanel
+                  traps={activeModule.traps}
+                  attempts={currentModuleProgress.trapAttempts}
+                  onSelectOption={handleSelectTrapOption}
+                  onDemoQuestionOnCanvas={handleDemoTrapOnCanvas}
+                />
+              )}
+
+              {activeTab === 'report' && (
+                <LearningReportPanel
+                  module={activeModule}
+                  progress={currentModuleProgress}
+                  learnerName={learnerName}
+                  onChangeLearnerName={handleChangeLearnerName}
+                  onExportHtml={() =>
+                    exportModuleHtmlReport(activeModule, currentModuleProgress, learnerName)
+                  }
+                  onExportMarkdown={() =>
+                    exportModuleMarkdownReport(activeModule, currentModuleProgress, learnerName)
+                  }
+                  onExportTotalHtml={() =>
+                    exportAllStudiedSummaryHtml(TOPIC_MODULES, allProgress, learnerName)
+                  }
+                />
+              )}
+            </div>
           </div>
-        </div>
-      </main>
+        </main>
+      </div>
 
-      {/* 极简页脚 */}
       <footer className="py-3 px-4 text-center text-xs text-slate-400 border-t border-slate-200/60">
-        悟理沙盒 SparkSandbox · 开源互动探究学习计划（MIT License）· 让理解发生在背诵之前
+        悟理沙盒 SparkSandbox V2.0 · 小学1-6年级全知识点覆盖 + 四步防坑温习闭环（MIT License）
       </footer>
 
-      {/* 护眼/伸展休息提醒全屏遮罩 */}
       {rhythmPhase === 'resting' && (
         <RestOverlay
           restSecondsLeft={restSecondsLeft}

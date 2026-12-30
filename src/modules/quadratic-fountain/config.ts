@@ -1,4 +1,10 @@
-import type { ParamControl, PresetItem, QuestChallenge } from '../../types/sandbox';
+import type {
+  ParamControl,
+  PitfallItem,
+  PresetItem,
+  QuestChallenge,
+  TrapQuestion,
+} from '../../types/sandbox';
 
 export const QUADRATIC_PARAMS: ParamControl[] = [
   {
@@ -10,7 +16,7 @@ export const QUADRATIC_PARAMS: ParamControl[] = [
     max: 2.0,
     step: 0.1,
     defaultValue: 0.8,
-    color: '#0284c7', // 天空蓝
+    color: '#0284c7',
   },
   {
     key: 'h',
@@ -21,7 +27,7 @@ export const QUADRATIC_PARAMS: ParamControl[] = [
     max: 4.0,
     step: 0.5,
     defaultValue: 0.0,
-    color: '#d97706', // 琥珀橙
+    color: '#d97706',
   },
   {
     key: 'k',
@@ -32,7 +38,7 @@ export const QUADRATIC_PARAMS: ParamControl[] = [
     max: 5.0,
     step: 0.5,
     defaultValue: -1.5,
-    color: '#059669', // 翡翠绿
+    color: '#059669',
   },
 ];
 
@@ -72,8 +78,7 @@ export const QUADRATIC_QUESTS: QuestChallenge[] = [
     id: 'quest-1-arch-star',
     level: 1,
     title: '唤醒彩虹拱门',
-    story:
-      '现在的曲线像个碗一样开口朝上躺在地上。空中有颗金色星星正挂在坐标 (0, 4) 处等你摘取！',
+    story: '现在的曲线像个碗一样开口朝上躺在地上。空中有颗金色星星正挂在坐标 (0, 4) 处等你摘取！',
     goalHint: '让抛物线变成“开口朝下”的拱桥，并且让拱桥最高点刚好顶到 (0, 4) 的金色星星 ⭐',
     initialParams: { a: 0.8, h: 0, k: -1.5 },
     checkSuccess: ({ a, h, k }) =>
@@ -98,8 +103,7 @@ export const QUADRATIC_QUESTS: QuestChallenge[] = [
     id: 'quest-2-water-flower',
     level: 2,
     title: '精准浇灌向日葵',
-    story:
-      '花园右边地面 (3, 0) 处有一盆口渴的向日葵 🌻！请把喷泉水柱的最高点架在空中 (1, 4) 的云朵环处，再调节水柱胖瘦去浇灌它。',
+    story: '花园右边地面 (3, 0) 处有一盆口渴的向日葵 🌻！请把喷泉水柱的最高点架在空中 (1, 4) 的云朵环处，再调节水柱胖瘦去浇灌它。',
     goalHint: '最高点对准 (1, 4) 的云朵框，且右侧水柱刚好落入 (3, 0) 的向日葵花盆',
     initialParams: { a: -0.4, h: -2.0, k: 3.0 },
     checkSuccess: ({ a, h, k }) => {
@@ -122,14 +126,13 @@ export const QUADRATIC_QUESTS: QuestChallenge[] = [
     },
     encouragement: '神准园丁！水柱分毫不差浇开了向日葵！',
     plainExplanation:
-      '快看画布右上角的算式 y = -(x - 1)² + 4：明明拱桥往右移到了 +1，为什么括号里却是“减 1”？因为只有当 x 跑到 +1 时，括号里的 (1 - 1) 才能抵消归零到达最高点！这就是课本里“左加右减”真正的道理，看懂一次就再也不会背反啦！',
+      '快看画布右上角的算式 y = -(x - 1)² + 4：明明拱桥往右移到了 +1，为什么括号里却是“减 1”？因为只有当 x 跑到 +1 时，括号里的 (1 - 1) 才能抵消归零到达最高点！这就是课本里“左加右减”真正的道理！',
   },
   {
     id: 'quest-3-over-wall',
     level: 3,
     title: '越过矮墙命中靶心',
-    story:
-      '终极挑战来啦！横坐标 x = 1 处立起了一堵高 2.5 米的红色挡墙，而终点靶心 🎯 在右侧 (4, 1) 处。这次没有固定顶点，由你自由设计轨迹！',
+    story: '终极挑战来啦！横坐标 x = 1 处立起了一堵高 2.5 米的红色挡墙，而终点靶心 🎯 在右侧 (4, 1) 处。这次没有固定顶点，由你自由设计轨迹！',
     goalHint: '在 x = 1 处水柱高度必须超过 2.8 米（安全越过红墙），并精准击中 (4, 1) 的靶心 🎯',
     initialParams: { a: -0.5, h: 0.0, k: 2.0 },
     checkSuccess: ({ a, h, k }) => {
@@ -155,6 +158,87 @@ export const QUADRATIC_QUESTS: QuestChallenge[] = [
     },
     encouragement: '满分轨迹设计师！能量球完美翻越障碍正中靶心！',
     plainExplanation:
-      '这道题没有唯一死答案（比如顶点在 (2, 5)、a = -1 可以过，顶点在 (2, 3.25) 配合其他斜率也能调出来）！生活里篮球投篮避开防守盖帽、喷泉跨过步道，本质上都是在做你刚刚完成的“二次函数轨迹规划”！',
+      '生活里篮球投篮避开防守盖帽、喷泉跨过步道，本质上都是在做你刚刚完成的“二次函数轨迹规划”！',
   },
+];
+
+export const QUADRATIC_PITFALLS: PitfallItem[] = [
+  {
+    id: 'qf-pf1',
+    tag: '高频陷阱',
+    title: '二次项系数含参时，忘了限制“二次项系数 a ≠ 0”！',
+    wrongHabit: '“若 y = (m-2)x^(m²-2) 是二次函数，求 m”，算出 m²-2=2 得 m = ±2 就全写上去！',
+    rightUnderstanding: '当 m = 2 时，前面的系数 (m - 2) = 0，整项归零退化成直线了！必须舍去 m=2，只留 m = -2！',
+    exampleCase: '点击投射看画布里 a = 0 退化成水平直线的瞬间，永远记住二次函数第一铁律 a ≠ 0！',
+    demoParams: { a: 0, h: 1, k: 2 },
+    demoNote: '当 a = 0 时，抛物线瞬间塌成水平直线 y = 2，不再是二次函数！',
+  },
+  {
+    id: 'qf-pf2',
+    tag: '易混淆',
+    title: '左右平移“左加右减”把符号写反，或把顶点 (h, k) 的横坐标符号读反',
+    wrongHabit: '看到 y = 2(x + 3)² - 1，以为括号里是 +3，就把顶点写成 (3, -1)！',
+    rightUnderstanding: '令括号 x + 3 = 0 解出的 x = -3 才是真正的顶点横坐标！所以顶点在 (-3, -1)，是向左平移了 3 个单位！',
+    exampleCase: '将抛物线 y = x² 向右平移 2 个单位、向上平移 3 个单位 → 正确解析式为 y = (x - 2)² + 3。',
+    demoParams: { a: 1, h: -3, k: -1 },
+  },
+];
+
+export const QUADRATIC_TRAPS: TrapQuestion[] = [
+  {
+    id: 'qf-tr1',
+    title: '平移符号“左加右减”反转陷阱',
+    question: '把抛物线 y = -2x² 先向右平移 3 个单位，再向下平移 1 个单位，得到的新解析式是？',
+    demoParams: { a: -2, h: 3, k: -1 },
+    options: [
+      {
+        id: 'A',
+        label: 'y = -2(x + 3)² - 1',
+        isCorrect: false,
+        trapTag: '向右平移误写加号陷阱',
+        diagnosis: '中招啦！如果写成 (x + 3)²，需要 x = -3 才能让括号归零，顶点反而跑到左边的 -3 去啦！向右移 3 括号里要写 (x - 3)²！',
+      },
+      {
+        id: 'B',
+        label: 'y = -2(x - 3)² - 1',
+        isCorrect: true,
+        diagnosis: '完全正确！括号内左加右减（右移3写-3），括号外上加下减（下移1写-1），新顶点稳稳落在 (3, -1)！',
+      },
+      {
+        id: 'C',
+        label: 'y = -2x² - 3 - 1',
+        isCorrect: false,
+        trapTag: '左右平移加到常数项陷阱',
+        diagnosis: '如果在整个式子末尾减 3，那是把抛物线往下拽了 3 个单位，左右平移必须写在平方括号里的 x 旁边哦！',
+      },
+    ],
+    shieldTip: '顶点横坐标看“谁能让括号等于 0”：右移 h 写 (x - h)²，左移 h 写 (x + h)²！',
+  },
+  {
+    id: 'qf-tr2',
+    title: '含参二次函数“a = 0 退化”陷阱',
+    question: '已知函数 y = (k - 1)x^(k² + 1) + 3x 是关于 x 的二次函数，则常数 k 的值为？',
+    options: [
+      {
+        id: 'A',
+        label: 'k = 1 或 k = -1',
+        isCorrect: false,
+        trapTag: '未检验二次项系数不为0陷阱',
+        diagnosis: '中考选择填空头号杀手！虽然 k = 1 时指数 k²+1 = 2，但系数 (k - 1) 变成了 0，二次项直接消失变成一次函数 y = 3x 啦！',
+      },
+      {
+        id: 'B',
+        label: '仅 k = -1',
+        isCorrect: true,
+        diagnosis: '滴水不漏！指数 k²+1=2 解得 k=±1，同时严守二次项系数 k-1 ≠ 0 排除 k=1，只留 k = -1！',
+      },
+    ],
+    shieldTip: '求二次函数参数，算出答案后第一件事：代回二次项系数检查等不等于 0！',
+  },
+];
+
+export const QUADRATIC_SUMMARY: string[] = [
+  '系数 a 决定开口方向与宽窄：a > 0 开口向上有最低点，a < 0 开口向下有最高点，|a| 越大开口越窄（且必须满足 a ≠ 0）。',
+  '顶点式 y = a(x - h)² + k 的顶点为 (h, k)，对称轴为直线 x = h（括号内符号与顶点横坐标相反）。',
+  '平移规律：括号内 x 左加右减，括号外整体上加下减，平移过程中开口参数 a 始终不变。',
 ];
