@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    font-family:
+      "PingFang SC",
+      "Hiragino Sans GB",
+      "Microsoft YaHei",
+      system-ui,
+      -apple-system,
+      sans-serif;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* 专为平板触控与桌面鼠标优化的大尺寸防误触滑块 */
+input[type="range"].sandbox-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 12px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  outline: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+input[type="range"].sandbox-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: var(--slider-color, #0ea5e9);
+  border: 4px solid #ffffff;
+  box-shadow:
+    0 3px 10px rgba(15, 23, 42, 0.18),
+    0 0 0 2px var(--slider-color, #0ea5e9);
+  cursor: grab;
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+input[type="range"].sandbox-slider::-webkit-slider-thumb:hover,
+input[type="range"].sandbox-slider::-webkit-slider-thumb:active {
+  transform: scale(1.16);
+  cursor: grabbing;
+}
+
+input[type="range"].sandbox-slider::-moz-range-thumb {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: var(--slider-color, #0ea5e9);
+  border: 4px solid #ffffff;
+  box-shadow:
+    0 3px 10px rgba(15, 23, 42, 0.18),
+    0 0 0 2px var(--slider-color, #0ea5e9);
+  cursor: grab;
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 护眼休息呼吸圆环动画 */
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+.animate-breathe {
+  animation: breathe 5s ease-in-out infinite;
+}
