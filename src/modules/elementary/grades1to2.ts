@@ -1,6 +1,9 @@
 import type { TopicModule } from '../../types/sandbox';
-import { createNumberBlockCanvas } from '../../engines/NumberBlockCanvas';
-import { createMeasureSimCanvas } from '../../engines/MeasureSimCanvas';
+import { lazyCanvas } from '../../utils/lazyCanvas';
+const createNumberBlockCanvas = (...args: Parameters<typeof import('../../engines/NumberBlockCanvas').createNumberBlockCanvas>) =>
+  lazyCanvas(() => import('../../engines/NumberBlockCanvas').then((m) => m.createNumberBlockCanvas(...args)));
+const createMeasureSimCanvas = (...args: Parameters<typeof import('../../engines/MeasureSimCanvas').createMeasureSimCanvas>) =>
+  lazyCanvas(() => import('../../engines/MeasureSimCanvas').then((m) => m.createMeasureSimCanvas(...args)));
 
 const MakeTenCanvas = createNumberBlockCanvas('make-ten');
 const PlaceValueCanvas = createNumberBlockCanvas('place-value');
@@ -121,6 +124,13 @@ export const GRADES_1_TO_2_MODULES: TopicModule[] = [
             label: '1 + 4 = 5 个',
             isCorrect: true,
             diagnosis: '完全正确！箱内剩 1 个 + 箱外原有的 4 个 = 5 个，这就是破十法 14 - 9 = 10 - 9 + 4 = 5 的真正道理！',
+          },
+          {
+            id: 'C',
+            label: '1个（只算箱子里剩下的）',
+            isCorrect: false,
+            trapTag: '破十法漏加箱外零头陷阱',
+            diagnosis: '只数了箱子里剩的1个，箱子外面原封不动的4个桃子被忘掉啦！在左侧画布数一数，箱外那4个一直都在盘子里，要合起来1+4=5个哦！',
           },
         ],
         shieldTip: '破十法：整十减完有剩余，要和外面的零头加在一起！',
@@ -440,6 +450,13 @@ export const GRADES_1_TO_2_MODULES: TopicModule[] = [
             isCorrect: true,
             diagnosis: '非常清醒！材料不够做完一整件时必须用“去尾法”，剩 2 米不够 3 米，所以最多扎 5 个！',
           },
+          {
+            id: 'C',
+            label: '2个（17÷3余下的2）',
+            isCorrect: false,
+            trapTag: '把余数当成商陷阱',
+            diagnosis: '把余数当成答案啦！17÷3=5（个）……2（米），商5才是扎好的礼盒个数，余数2是剩下不够用的2米丝带。在左侧画布数一数，扎好的礼盒是5个哦！',
+          },
         ],
         shieldTip: '租船装车要加 1（进一法），裁衣扎盒余料舍去不加 1（去尾法）！',
       },
@@ -549,7 +566,7 @@ export const GRADES_1_TO_2_MODULES: TopicModule[] = [
     title: '角的大小之谜 · 放大镜防骗实验室',
     subtitle: '把角的两条边拉长、或者拿 3 倍放大镜照着看，角会变大吗？动手拉拉看！',
     params: [
-      { key: 'deg', symbol: '∠', label: '两边张开度数 (°)', description: '像剪刀张开嘴巴的大小', min: 20, max: 140, step: 5, defaultValue: 30, color: '#e11d48' },
+      { key: 'deg', symbol: '∠', label: '两边张开度数 (°)', description: '像剪刀张开嘴巴的大小', min: 15, max: 140, step: 5, defaultValue: 30, color: '#e11d48' },
       { key: 'armLen', symbol: 'L', label: '两条边的长短倍数', description: '把角的两条边画得更长或更短', min: 0.8, max: 2.2, step: 0.2, defaultValue: 1.0, color: '#0284c7' },
       { key: 'zoom', symbol: '镜', label: '放大镜倍数', description: '用放大镜观察这个角', min: 1.0, max: 2.5, step: 0.5, defaultValue: 1.0, color: '#059669' },
     ],
@@ -601,6 +618,13 @@ export const GRADES_1_TO_2_MODULES: TopicModule[] = [
             label: '仍然是 15° 的锐角',
             isCorrect: true,
             diagnosis: '防骗大师！放大镜只能把线条变粗变长，两条边张开的角度永远是 15°！',
+          },
+          {
+            id: 'C',
+            label: '比15°大一些的锐角（边变长了角就变大）',
+            isCorrect: false,
+            trapTag: '边越长角越大错觉陷阱',
+            diagnosis: '把边的长短当成角的大小啦！放大镜让两条边看起来更长更粗，但两条边张开的口子一点没变。在左侧画布把角的边拉长试试，度数还是15°！',
           },
         ],
         shieldTip: '角的大小只看“张口大小”，与边的长短无关，放大镜也变不了度数！',

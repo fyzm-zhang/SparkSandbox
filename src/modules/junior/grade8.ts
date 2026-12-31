@@ -1,6 +1,9 @@
 import type { TopicModule } from '../../types/sandbox';
-import { createJuniorGeometryCanvas } from '../../engines/JuniorGeometryCanvas';
-import { createJuniorAlgebraCanvas } from '../../engines/JuniorAlgebraCoordCanvas';
+import { lazyCanvas } from '../../utils/lazyCanvas';
+const createJuniorGeometryCanvas = (...args: Parameters<typeof import('../../engines/JuniorGeometryCanvas').createJuniorGeometryCanvas>) =>
+  lazyCanvas(() => import('../../engines/JuniorGeometryCanvas').then((m) => m.createJuniorGeometryCanvas(...args)));
+const createJuniorAlgebraCanvas = (...args: Parameters<typeof import('../../engines/JuniorAlgebraCoordCanvas').createJuniorAlgebraCanvas>) =>
+  lazyCanvas(() => import('../../engines/JuniorAlgebraCoordCanvas').then((m) => m.createJuniorAlgebraCanvas(...args)));
 
 const SsaPendulumCanvas = createJuniorGeometryCanvas('ssa-pendulum');
 const DrinkHorseCanvas = createJuniorGeometryCanvas('general-drink-horse');
@@ -148,6 +151,13 @@ export const GRADE_8_MODULES: TopicModule[] = [
             isCorrect: true,
             diagnosis: '头脑极其清醒！110° 必为顶角，底角 = (180° - 110°) ÷ 2 = 35° 唯一正解！',
           },
+          {
+            id: 'C',
+            label: '只能是 70°',
+            isCorrect: false,
+            trapTag: '算出两底角之和忘除以2陷阱',
+            diagnosis: '已经成功避开110°当底角的大坑，却在最后一步忘除以2啦！180°-110°=70°是【两个相等底角的总和】，每个底角只有70°÷2=35°！',
+          },
         ],
         shieldTip: '等腰给角看大小：小于 90° 分顶底两类算，大于等于 90° 锁死当顶角！',
       },
@@ -227,6 +237,13 @@ export const GRADE_8_MODULES: TopicModule[] = [
             isCorrect: true,
             diagnosis: '满分警觉！分子 x²-4=0 解出 ±2，再用分母 x+2≠0 果断封杀 -2，只留 x = 2！',
           },
+          {
+            id: 'C',
+            label: 'x = -2',
+            isCorrect: false,
+            trapTag: '只盯分母方程反把增根当答案陷阱',
+            diagnosis: '刚好留反啦！x=-2会让分母x+2=(-2)+2=0，除数为0分式直接无意义！必须保留让分子x²-4=0且分母不为0的x=2！',
+          },
         ],
         shieldTip: '分式值为零双保险：分子等于 0，且分母绝不等于 0！',
       },
@@ -247,6 +264,13 @@ export const GRADE_8_MODULES: TopicModule[] = [
             label: '±10（10 或 -10）',
             isCorrect: true,
             diagnosis: '滴水不漏！(x ± 5)² = x² ± 10x + 25，中间项含参永远记得正负双解！',
+          },
+          {
+            id: 'C',
+            label: '±5（5 或 -5）',
+            isCorrect: false,
+            trapTag: '漏乘完全平方2ab中的2倍系数陷阱',
+            diagnosis: '正负双解意识很棒，但漏掉了完全平方公式里的“2倍”！25=5²，展开(x±5)²=x²±2·x·5+25=x²±10x+25，去左侧面积拼图数一数，旁边有两块ab长方形，k是±10！',
           },
         ],
         shieldTip: '完全平方式中间项求参，正负号“±”成双配对！',
@@ -327,6 +351,13 @@ export const GRADE_8_MODULES: TopicModule[] = [
             isCorrect: true,
             diagnosis: '顶级反催眠大师！4 当直角边得 5，4 当斜边得 √7，双解一分不丢！',
           },
+          {
+            id: 'C',
+            label: '5 或 7',
+            isCorrect: false,
+            trapTag: '算出平方差7后忘记开算术平方根陷阱',
+            diagnosis: '已经机智地想到了4当斜边第二种情况，但最后忘戴根号啦！4²-3²=16-9=7是第三边【正方形的面积c²】，边长本身还得开根号，是√7而不是7（3、4、7连三角形都拼不拢哦）！',
+          },
         ],
         shieldTip: '勾股求边没指明斜边：较长数“既当直角边算一次，又当斜边算一次”！',
       },
@@ -347,6 +378,13 @@ export const GRADE_8_MODULES: TopicModule[] = [
             label: '假命题（还需满足是平行四边形或对角线互相平分）',
             isCorrect: true,
             diagnosis: '概念严密！从一般四边形一步升菱形，对角线必须同时满足“互相平分 + 互相垂直”！',
+          },
+          {
+            id: 'C',
+            label: '假命题（对角线互相垂直的四边形一定是正方形）',
+            isCorrect: false,
+            trapTag: '把正方形更苛刻条件误套一般四边形陷阱',
+            diagnosis: '正方形比菱形的要求还要苛刻（对角线必须互相平分、互相垂直且长度相等）！传统风筝的两根竹篾也互相垂直，它既不是菱形更不是正方形！',
           },
         ],
         shieldTip: '特殊四边形看起点：起点是“四边形”还是“平行四边形”，差两个字天地之别！',
@@ -424,6 +462,13 @@ export const GRADE_8_MODULES: TopicModule[] = [
             label: 'm ≥ 0',
             isCorrect: true,
             diagnosis: '无懈可击！m > 0 过一二四象限，m = 0 过二四象限，两者都不经过第三象限，所以 m ≥ 0！',
+          },
+          {
+            id: 'C',
+            label: 'm ≤ 0',
+            isCorrect: false,
+            trapTag: '截距正负与上下平移方向记反陷阱',
+            diagnosis: '平移方向反啦！去左侧画布把截距b拉成负数（如-2）看一眼：直线往下移，直接斜穿二、三、四象限，正好闯进第三象限！只有m≥0才不会经过第三象限！',
           },
         ],
         shieldTip: '题目说“经过一二四象限”则 b>0；若说“不经过第三象限”必须带上过原点 b≥0！',

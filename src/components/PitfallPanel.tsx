@@ -58,7 +58,7 @@ export const PitfallPanel: React.FC<PitfallPanelProps> = ({
               <div className="flex items-start justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${tagStyle(pf.tag)}`}
+                    className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${tagStyle(pf.tag)}`}
                   >
                     {pf.tag}
                   </span>

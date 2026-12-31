@@ -1,6 +1,9 @@
 import type { TopicModule } from '../../types/sandbox';
-import { createJuniorAlgebraCanvas } from '../../engines/JuniorAlgebraCoordCanvas';
-import { createJuniorGeometryCanvas } from '../../engines/JuniorGeometryCanvas';
+import { lazyCanvas } from '../../utils/lazyCanvas';
+const createJuniorAlgebraCanvas = (...args: Parameters<typeof import('../../engines/JuniorAlgebraCoordCanvas').createJuniorAlgebraCanvas>) =>
+  lazyCanvas(() => import('../../engines/JuniorAlgebraCoordCanvas').then((m) => m.createJuniorAlgebraCanvas(...args)));
+const createJuniorGeometryCanvas = (...args: Parameters<typeof import('../../engines/JuniorGeometryCanvas').createJuniorGeometryCanvas>) =>
+  lazyCanvas(() => import('../../engines/JuniorGeometryCanvas').then((m) => m.createJuniorGeometryCanvas(...args)));
 import { quadraticFountainModule } from '../quadratic-fountain';
 
 const DiscriminantCanvas = createJuniorAlgebraCanvas('discriminant-roots');
@@ -77,6 +80,13 @@ export const GRADE_9_MODULES: TopicModule[] = [
             isCorrect: true,
             diagnosis: '标准满分操作！移项得 (x - 2)(x - 1) = 0，两根 x₁=1, x₂=2 一个不漏！',
           },
+          {
+            id: 'C',
+            label: 'x₁ = 0，x₂ = 2',
+            isCorrect: false,
+            trapTag: '未移项就把等号右边误当0因式分解陷阱',
+            diagnosis: '把等号右边的(x-2)看成0啦！你把x=0代回原式检验：左边是0×(-2)=0，右边是0-2=-2，左右不相等！必须先把右边移过来提公因式得(x-2)(x-1)=0，两根是1和2！',
+          },
         ],
         shieldTip: '两边有相同含 x 括号，绝不约分，一律移到左边提公因式！',
       },
@@ -97,6 +107,13 @@ export const GRADE_9_MODULES: TopicModule[] = [
             label: 'k ≥ -1（包含 k = 0 的一次方程情况）',
             isCorrect: true,
             diagnosis: '宗师级审题！题目只说“方程”则 k=0 有解成立；若题目明确写“一元二次方程有实数根”才需要抠掉 k≠0！',
+          },
+          {
+            id: 'C',
+            label: 'k ≤ 1',
+            isCorrect: false,
+            trapTag: '判别式-4ac漏看常数项负号陷阱',
+            diagnosis: '判别式符号算错啦！这里a=k，b=-2，c=-1（注意c自带负号！），所以Δ=(-2)²-4·k·(-1)=4+4k≥0，解出来是k≥-1而不是k≤1！',
           },
         ],
         shieldTip: '审题盯紧头衔：写“一元二次方程”必带 k≠0；只写“方程”则 k=0 也要检验！',
@@ -172,6 +189,13 @@ export const GRADE_9_MODULES: TopicModule[] = [
             label: '45° 或 135°',
             isCorrect: true,
             diagnosis: '王者级防坑意识！无图问“弦”对圆周角，优弧锐角与劣弧钝角互补成双写，一分不丢！',
+          },
+          {
+            id: 'C',
+            label: '90°',
+            isCorrect: false,
+            trapTag: '混淆圆心角与圆周角忘折半陷阱',
+            diagnosis: '90°是圆心处的圆心角∠AOB（因为4²+4²=(4√2)²）！题目问的是圆周上的【圆周角】，同弧所对圆周角要折半得45°，再加上劣弧上的互补角135°！',
           },
         ],
         shieldTip: '圆中无图两必分：① 问【弦】对圆周角分互补两解；② 求两平行弦距离分圆心同侧与异侧两解！',
@@ -253,6 +277,13 @@ export const GRADE_9_MODULES: TopicModule[] = [
             label: 'y₂ > y₃ > y₁',
             isCorrect: true,
             diagnosis: '实战高手！代值或看象限：y₂=6 > y₃=2 > 0 > y₁=-3，跨象限陷阱对你完全无效！',
+          },
+          {
+            id: 'C',
+            label: 'y₃ > y₂ > y₁（以为 k > 0 时 y 随 x 增大而增大）',
+            isCorrect: false,
+            trapTag: '把反比例k>0增减性与一次函数记反陷阱',
+            diagnosis: '把反比例函数和一次函数记混啦！k=6>0时，在同一象限内x越大分母越大，y=6/x反而越小！直接把x=1和x=3代进去口算：y₂=6，y₃=2，显然y₂>y₃>y₁(-3)！',
           },
         ],
         shieldTip: '反比例三点比大小：先分正负象限，同象限内再比快慢（或直接代个具体 k 值秒算）！',

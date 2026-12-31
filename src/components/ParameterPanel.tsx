@@ -68,7 +68,7 @@ export const ParameterPanel: React.FC<ParameterPanelProps> = ({
                   </span>
                   <div className="min-w-0">
                     <div className="font-bold text-sm text-slate-800 truncate">{ctrl.label}</div>
-                    <div className="text-[11px] text-slate-500 leading-snug">{ctrl.description}</div>
+                    <div className="text-xs text-slate-500 leading-snug">{ctrl.description}</div>
                   </div>
                 </div>
 
@@ -109,7 +109,7 @@ export const ParameterPanel: React.FC<ParameterPanelProps> = ({
                     style={{ '--slider-color': ctrl.color } as React.CSSProperties}
                     aria-label={ctrl.label}
                   />
-                  <div className="flex justify-between text-[10px] font-mono text-slate-400 mt-1 px-0.5">
+                  <div className="flex justify-between text-xs font-mono text-slate-400 mt-1 px-0.5">
                     <span>{ctrl.min}</span>
                     <span>0</span>
                     <span>+{ctrl.max}</span>

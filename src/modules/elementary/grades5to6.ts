@@ -1,7 +1,11 @@
 import type { TopicModule } from '../../types/sandbox';
-import { createGeometryCutCanvas } from '../../engines/GeometryCutCanvas';
-import { createNumberBlockCanvas } from '../../engines/NumberBlockCanvas';
-import { createBalanceMotionCanvas } from '../../engines/BalanceMotionCanvas';
+import { lazyCanvas } from '../../utils/lazyCanvas';
+const createGeometryCutCanvas = (...args: Parameters<typeof import('../../engines/GeometryCutCanvas').createGeometryCutCanvas>) =>
+  lazyCanvas(() => import('../../engines/GeometryCutCanvas').then((m) => m.createGeometryCutCanvas(...args)));
+const createNumberBlockCanvas = (...args: Parameters<typeof import('../../engines/NumberBlockCanvas').createNumberBlockCanvas>) =>
+  lazyCanvas(() => import('../../engines/NumberBlockCanvas').then((m) => m.createNumberBlockCanvas(...args)));
+const createBalanceMotionCanvas = (...args: Parameters<typeof import('../../engines/BalanceMotionCanvas').createBalanceMotionCanvas>) =>
+  lazyCanvas(() => import('../../engines/BalanceMotionCanvas').then((m) => m.createBalanceMotionCanvas(...args)));
 
 const PolygonCutCanvas = createGeometryCutCanvas('polygon-cut-double');
 const LcmFractionCanvas = createNumberBlockCanvas('lcm-fraction-grid');
@@ -84,6 +88,13 @@ export const GRADES_5_TO_6_MODULES: TopicModule[] = [
             isCorrect: true,
             diagnosis: '极其扎实！先乘 2 还原成平行四边形面积 60，再除以底 10 得高 6 分米（验算 10×6÷2=30 满分）！',
           },
+          {
+            id: 'C',
+            label: '30 ÷ 2 ÷ 10 = 1.5 分米',
+            isCorrect: false,
+            trapTag: '顺向公式记反连除2陷阱',
+            diagnosis: '把正求面积的“除以2”记串到反求高上啦！你代回去验算：10×1.5÷2=7.5，面积差了4倍！可以在左侧画布把复制旋转拉到1，先30×2拼回平行四边形再除以底！',
+          },
         ],
         shieldTip: '三角形/梯形正求面积要 ÷2，已知面积反求底高必须先 ×2！',
       },
@@ -104,6 +115,13 @@ export const GRADES_5_TO_6_MODULES: TopicModule[] = [
             label: '周长不变，面积变小',
             isCorrect: true,
             diagnosis: '完全正确！木条总长不变所以周长不变，越拉越扁高越矮，面积越来越小！',
+          },
+          {
+            id: 'C',
+            label: '周长变小，面积也变小',
+            isCorrect: false,
+            trapTag: '把图形变矮误当木条缩短陷阱',
+            diagnosis: '框子看着变扁了，但钉框架的那4根木条一根也没锯短呀！四条边的总长度一点没变，所以周长是不变的，只有垂直高度h变矮导致面积变小！',
           },
         ],
         shieldTip: '剪拼平行四边形（面积不变周长变）；拉歪木框（周长不变面积变小）！',
@@ -176,6 +194,13 @@ export const GRADES_5_TO_6_MODULES: TopicModule[] = [
             label: '每段占全长的 1/5，每段长 4/5 米',
             isCorrect: true,
             diagnosis: '功底超强！不带单位看份数（1÷5 = 1/5），带“米”字算真长度（4米÷5 = 4/5米），稳稳拿满分！',
+          },
+          {
+            id: 'C',
+            label: '每段占全长的 1/5，每段长 1/5 米',
+            isCorrect: false,
+            trapTag: '把具体总长也误当单位“1”陷阱',
+            diagnosis: '前半问全对，后半问掉坑啦！如果每段只有1/5米，5段拼回去才1米，原本4米长的木料凭空少了3米！带单位“米”算真实长度要用总长4米÷5=4/5米！',
           },
         ],
         shieldTip: '分绳子两连问：没单位用“1 ÷ 段数”，有单位用“真实总长 ÷ 段数”！',
@@ -252,6 +277,13 @@ export const GRADES_5_TO_6_MODULES: TopicModule[] = [
             label: 'x = 30 - 18 = 12',
             isCorrect: true,
             diagnosis: '稳如泰山！30 减去 12 刚好等于 18，解方程代回原式心算 2 秒检验就永远不会错！',
+          },
+          {
+            id: 'C',
+            label: 'x = 18 - 30（不够减无解）',
+            isCorrect: false,
+            trapTag: '盲目用右边减左边顺序颠倒陷阱',
+            diagnosis: '被减数和差的位置摆反啦！在左侧天平上30=18+x，左右同时拿走18，剩下x=30-18=12，把12代回原式30-12=18稳稳成立！',
           },
         ],
         shieldTip: '遇到 a - x = b 或 a ÷ x = b 要警觉，算完把 x 代回左边验算一遍！',
@@ -334,6 +366,13 @@ export const GRADES_5_TO_6_MODULES: TopicModule[] = [
             isCorrect: true,
             diagnosis: '神探级洞察力！锯 3 段是 2 刀（每刀 3 分钟），锯 6 段要锯 5 刀，3 × 5 = 15 分钟，滴水不漏！',
           },
+          {
+            id: 'C',
+            label: '6 ÷ (3 - 1) × 6 = 18 分钟',
+            isCorrect: false,
+            trapTag: '前半步减1后半步忘减1半途陷阱',
+            diagnosis: '好可惜，只差最后一步！你已经算对每锯1刀要6÷2=3分钟，但锯成6段只需要锯6-1=5刀（第5刀锯下去最后两段同时分开），不用锯6刀，是3×5=15分钟！',
+          },
         ],
         shieldTip: '锯木头看“刀数 = 段数 - 1”；爬楼梯看“层数 = 终楼 - 起楼”；敲钟看“间隔 = 一下数 - 1”！',
       },
@@ -413,6 +452,13 @@ export const GRADES_5_TO_6_MODULES: TopicModule[] = [
             isCorrect: true,
             diagnosis: '满分防坑！半圆周长 = 圆周长一半(6.28) + 一条直径(4) = 10.28 厘米！',
           },
+          {
+            id: 'C',
+            label: '6.28 + 2 = 8.28 厘米',
+            isCorrect: false,
+            trapTag: '半圆封口只加一条半径忘乘2陷阱',
+            diagnosis: '已经想起来要加直边封口，但少加了一半！半圆底部那条直边是一整条【直径2r=4厘米】，不是一条半径2厘米，所以是6.28+4=10.28厘米！',
+          },
         ],
         shieldTip: '看到“半圆的周长”立刻敲警钟：弯弧 πr 加直边 2r，一条直径不能丢！',
       },
@@ -434,6 +480,13 @@ export const GRADES_5_TO_6_MODULES: TopicModule[] = [
             label: '面积不变，周长比原来增加了 2r（一条直径的长）',
             isCorrect: true,
             diagnosis: '观察太细致了！上下长=圆周长，左右多出两条半径 2r，面积守恒而周长增加 2r！',
+          },
+          {
+            id: 'C',
+            label: '面积变大，周长比原来增加了 r',
+            isCorrect: false,
+            trapTag: '拼图误判面积且只算单侧半径陷阱',
+            diagnosis: '两处小误会：扇形只是换个位置咬合，没多一块也没少一块，面积绝对不变；而长方形左右两侧各多出1条半径当宽，合起来增加了2r而不是1个r！',
           },
         ],
         shieldTip: '圆拼近似长方形：面积不变，周长多出 2 条半径（2r）！',
@@ -514,6 +567,13 @@ export const GRADES_5_TO_6_MODULES: TopicModule[] = [
             isCorrect: true,
             diagnosis: '逻辑满分！V锥 = 1/3 × S × 12 = 4S，V柱 = S × 4 = 4S，圆锥长高 3 倍正好补回 1/3 的折扣！',
           },
+          {
+            id: 'C',
+            label: '4 厘米（和圆柱一样高）',
+            isCorrect: false,
+            trapTag: '漏看圆锥体积公式1/3系数陷阱',
+            diagnosis: '去左侧画布倒水试试就知道啦：如果圆锥和圆柱一样高（都是4厘米），等底等高的圆锥体积只有圆柱的1/3！圆锥必须长到4×3=12厘米高才能和圆柱体积相等！',
+          },
         ],
         shieldTip: '等底等高比体积：柱3锥1；等底等体积比高：锥必须长高3倍（锥3柱1）！',
       },
@@ -535,6 +595,13 @@ export const GRADES_5_TO_6_MODULES: TopicModule[] = [
             label: '24 × 2/3 = 16 立方分米',
             isCorrect: true,
             diagnosis: '审题极其仔细！圆柱3份，留下最大圆锥1份(8)，削掉2份(16)，一分不差！',
+          },
+          {
+            id: 'C',
+            label: '24 ÷ 2 = 12 立方分米',
+            isCorrect: false,
+            trapTag: '误以为削成尖顶刚好去一半陷阱',
+            diagnosis: '侧面看圆锥斜着削下去很像去了一半，但立体空间里圆锥越往上收缩越快！左侧画布倒水实验证明等底等高圆锥只占1/3（8立方分米），所以被削掉的是2/3，即16立方分米！',
           },
         ],
         shieldTip: '圆柱削最大圆锥“3-1-2模型”：圆柱3份，圆锥1份，削去2份！',

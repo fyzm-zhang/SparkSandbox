@@ -16,6 +16,8 @@ interface QuestCardPanelProps {
   solvedIds: string[];
   params: Record<string, number>;
   onSelectQuest: (questId: string | null) => void;
+  /** 清除当前关卡通关记录并重玩 */
+  onReplayQuest?: () => void;
 }
 
 export const QuestCardPanel: React.FC<QuestCardPanelProps> = ({
@@ -24,6 +26,7 @@ export const QuestCardPanel: React.FC<QuestCardPanelProps> = ({
   solvedIds,
   params,
   onSelectQuest,
+  onReplayQuest,
 }) => {
   const activeQuest = quests.find((q) => q.id === activeQuestId) ?? null;
   const isCurrentSolved = activeQuest ? solvedIds.includes(activeQuest.id) : false;
@@ -130,6 +133,16 @@ export const QuestCardPanel: React.FC<QuestCardPanelProps> = ({
                 </p>
               </div>
 
+              {onReplayQuest && (
+                <button
+                  type="button"
+                  onClick={onReplayQuest}
+                  className="w-full min-h-[44px] rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 text-xs font-semibold transition cursor-pointer"
+                >
+                  清除本关记录，重玩一次
+                </button>
+              )}
+
               {nextQuest ? (
                 <button
                   type="button"
@@ -160,7 +173,7 @@ export const QuestCardPanel: React.FC<QuestCardPanelProps> = ({
             )}
           </div>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            在这里没有任何任务限制！你可以直接在画布上用手指或鼠标<strong>拖拽抛物线的最高点</strong>，也可以试试下方的一键趣味场景（比如看看把 <code className="px-1.5 py-0.5 bg-slate-100 rounded font-mono text-indigo-700">a = 0</code> 会发生什么神奇变化），再发射能量球看看它的飞行轨迹！
+            在这里没有任何任务限制！你可以随意拖动右侧滑块组合参数，也可以试试下方的一键趣味场景，看看左边的图像会发生什么变化！
           </p>
         </div>
       )}

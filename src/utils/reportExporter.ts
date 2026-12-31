@@ -4,6 +4,7 @@ import type {
   TopicModule,
 } from '../types/sandbox';
 import { createEmptyModuleProgress } from './storage';
+import { displayLetter, seededShuffle } from './shuffle';
 
 function escapeHtml(str: string): string {
   return str
@@ -98,19 +99,19 @@ export function exportModuleHtmlReport(
         if (!attempt.fellIntoTrapOnFirstTry && attempt.isNowSolved) {
           statusBadge = '<span class="badge badge-green">🛡️ 首次即识破陷阱</span>';
           diagnosisHtml = `
-            <p><strong>孩子首次选择：</strong>${escapeHtml(firstOpt ? `${firstOpt.id}. ${firstOpt.label}` : '')}</p>
+            <p><strong>孩子首次选择：</strong>${escapeHtml(firstOpt ? `${firstOpt.label}` : '')}</p>
             <div class="right-box">👏 <strong>表现超棒：</strong>${escapeHtml(firstOpt?.diagnosis ?? '')}</div>
           `;
         } else {
           statusBadge = '<span class="badge badge-red">⭐ 重点温习（首次曾踩坑）</span>';
           diagnosisHtml = `
             <div class="wrong-box">
-              <strong>⚠️ 首次误选记录：</strong>${escapeHtml(firstOpt ? `${firstOpt.id}. ${firstOpt.label}` : '')}
+              <strong>⚠️ 首次误选记录：</strong>${escapeHtml(firstOpt ? `${firstOpt.label}` : '')}
               ${firstOpt?.trapTag ? `（掉入【${escapeHtml(firstOpt.trapTag)}】）` : ''}<br/>
               <strong>错因针对性解答：</strong>${escapeHtml(firstOpt?.diagnosis ?? '')}
             </div>
             <div class="right-box" style="margin-top:8px;">
-              <strong>✅ 正确选项与破题之道：</strong>${escapeHtml(correctOpt ? `${correctOpt.id}. ${correctOpt.label}` : '')}<br/>
+              <strong>✅ 正确选项与破题之道：</strong>${escapeHtml(correctOpt ? `${correctOpt.label}` : '')}<br/>
               ${escapeHtml(correctOpt?.diagnosis ?? '')}
             </div>
           `;
@@ -137,7 +138,7 @@ export function exportModuleHtmlReport(
       <div class="self-test-item">
         <p><strong>${idx + 1}. ${escapeHtml(t.question)}</strong></p>
         <ul>
-          ${t.options.map((o) => `<li>□ ${escapeHtml(o.id)}. ${escapeHtml(o.label)}</li>`).join('')}
+          ${seededShuffle(t.options, `${t.id}:print`).map((o, i) => `<li>□ ${displayLetter(i)}. ${escapeHtml(o.label)}</li>`).join('')}
         </ul>
       </div>
     `
@@ -354,14 +355,14 @@ export function exportModuleMarkdownReport(
     if (!attempt) {
       lines.push(`- **当前状态**：尚未作答`);
     } else if (!attempt.fellIntoTrapOnFirstTry && attempt.isNowSolved) {
-      lines.push(`- **作答表现**：🛡️ 首次即识破陷阱（选择 \`${firstOpt?.id}. ${firstOpt?.label}\`）`);
+      lines.push(`- **作答表现**：🛡️ 首次即识破陷阱（选择 \`${firstOpt?.label}\`）`);
       lines.push(`- **原理解析**：${firstOpt?.diagnosis ?? ''}`);
     } else {
       lines.push(
-        `- **⚠️ 重点复盘（首次曾踩坑）**：第一次误选了 \`${firstOpt?.id}. ${firstOpt?.label}\` ${firstOpt?.trapTag ? `（${firstOpt.trapTag}）` : ''}`
+        `- **⚠️ 重点复盘（首次曾踩坑）**：第一次误选了 \`${firstOpt?.label}\` ${firstOpt?.trapTag ? `（${firstOpt.trapTag}）` : ''}`
       );
       lines.push(`- **错因诊断**：${firstOpt?.diagnosis ?? ''}`);
-      lines.push(`- **✅ 正确答案**：\`${correctOpt?.id}. ${correctOpt?.label}\` —— ${correctOpt?.diagnosis ?? ''}`);
+      lines.push(`- **✅ 正确答案**：\`${correctOpt?.label}\` —— ${correctOpt?.diagnosis ?? ''}`);
     }
     lines.push(`- 🛡️ **防坑口诀**：${t.shieldTip}`, ``);
   });

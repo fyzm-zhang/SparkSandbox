@@ -16,16 +16,19 @@ import {
   type AllLearningProgress,
   type GradeId,
   type RoadmapPreviewItem,
-  type TopicModule,
 } from '../types/sandbox';
-import { getModuleSubjectKey, type SubjectKey } from '../modules/registry';
+import {
+  getModuleSubjectKey,
+  type ModuleCatalogItem,
+  type SubjectKey,
+} from '../modules/registry';
 
 interface CurriculumSidebarProps {
-  modules: TopicModule[];
+  modules: ModuleCatalogItem[];
   activeSubject: SubjectKey;
   onSelectSubject: (subj: SubjectKey) => void;
   roadmapPreviews: RoadmapPreviewItem[];
-  activeModule: TopicModule;
+  activeModuleId: string;
   allProgress: AllLearningProgress;
   onSelectModule: (moduleId: string) => void;
   onExportTotalReport: () => void;
@@ -38,7 +41,7 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
   activeSubject,
   onSelectSubject,
   roadmapPreviews,
-  activeModule,
+  activeModuleId,
   allProgress,
   onSelectModule,
   onExportTotalReport,
@@ -83,8 +86,8 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
               <BookOpen className="w-4 h-4 text-sky-600" />
               <span>中小学课本实验导航</span>
             </div>
-            <p className="text-[11px] text-slate-500 mt-0.5">
-              {activeSubject === 'math' ? '1-9年级数学' : '8-9年级初中物理'}全 {filteredModules.length} 单元｜已探索 {studiedCount}/{filteredModules.length}
+            <p className="text-xs text-slate-500 mt-0.5">
+              {activeSubject === 'math' ? '1-9年级数学' : '8-9年级初中物理'}精选 {filteredModules.length} 单元｜已探索 {studiedCount}/{filteredModules.length}
             </p>
           </div>
           <button
@@ -98,9 +101,10 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
         </div>
 
         {/* 数学 / 物理 一键切换胶囊 */}
-        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100">
+        <div role="group" aria-label="目录学科切换" className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100">
           <button
             type="button"
+            aria-pressed={activeSubject === 'math'}
             onClick={() => onSelectSubject('math')}
             className={`min-h-[38px] rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer ${
               activeSubject === 'math'
@@ -113,6 +117,7 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
           </button>
           <button
             type="button"
+            aria-pressed={activeSubject === 'physics'}
             onClick={() => onSelectSubject('physics')}
             className={`min-h-[38px] rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer ${
               activeSubject === 'physics'
@@ -146,18 +151,19 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
             >
               <button
                 type="button"
+                aria-expanded={isOpen}
                 onClick={() => toggleGrade(gMeta.id)}
                 className="w-full min-h-[42px] px-3 py-2 flex items-center justify-between text-left hover:bg-slate-100/70 transition cursor-pointer"
               >
                 <div className="flex items-center gap-2">
                   <span
-                    className="px-2 py-0.5 rounded-md text-[11px] font-extrabold text-white"
+                    className="px-2 py-0.5 rounded-md text-xs font-extrabold text-white"
                     style={{ backgroundColor: gMeta.badgeColor }}
                   >
                     {activeSubject === 'physics' ? '物理' : gMeta.stage}
                   </span>
                   <span className="font-bold text-sm text-slate-800">{gMeta.label}</span>
-                  <span className="text-[11px] text-slate-400">({gradeModules.length}节可玩)</span>
+                  <span className="text-xs text-slate-400">({gradeModules.length}节可玩)</span>
                 </div>
                 {isOpen ? (
                   <ChevronDown className="w-4 h-4 text-slate-400" />
@@ -169,24 +175,25 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
               {isOpen && (
                 <div className="px-2 pb-2 space-y-1.5 bg-white pt-1.5 border-t border-slate-100">
                   {gradeModules.map((mod) => {
-                    const active = mod.id === activeModule.id;
+                    const active = mod.id === activeModuleId;
                     const prog = allProgress[mod.id];
                     const questsDone =
                       prog &&
-                      prog.solvedQuestIds.length >= mod.quests.length &&
-                      mod.quests.length > 0;
+                      prog.solvedQuestIds.length >= mod.questCount &&
+                      mod.questCount > 0;
                     const trapsDone =
                       prog &&
-                      mod.traps.length > 0 &&
-                      mod.traps.every((t) => prog.trapAttempts[t.id]?.isNowSolved);
+                      mod.trapIds.length > 0 &&
+                      mod.trapIds.every((tid) => prog.trapAttempts[tid]?.isNowSolved);
                     const hadTrapMistake =
                       prog &&
-                      mod.traps.some((t) => prog.trapAttempts[t.id]?.fellIntoTrapOnFirstTry);
+                      mod.trapIds.some((tid) => prog.trapAttempts[tid]?.fellIntoTrapOnFirstTry);
 
                     return (
                       <button
                         key={mod.id}
                         type="button"
+                        aria-current={active ? 'page' : undefined}
                         onClick={() => {
                           onSelectModule(mod.id);
                           onCloseMobile();
@@ -201,7 +208,7 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
                       >
                         <div className="min-w-0">
                           <div
-                            className={`text-[10px] font-medium truncate ${
+                            className={`text-xs font-medium truncate ${
                               active ? 'text-white/80' : 'text-slate-400'
                             }`}
                           >
@@ -237,7 +244,7 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
                       className="w-full p-2.5 rounded-xl text-left bg-slate-50 hover:bg-amber-50/60 border border-dashed border-slate-200 transition cursor-pointer flex items-start justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <div className="text-[10px] text-slate-400 truncate">
+                        <div className="text-xs text-slate-400 truncate">
                           {pre.chapter} · 路线图共建中
                         </div>
                         <div className="font-semibold text-xs text-slate-500 leading-snug mt-0.5">
@@ -287,12 +294,12 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
 
   return (
     <>
-      <aside className="hidden xl:block shrink-0 sticky top-[61px] h-[calc(100vh-61px)]">
+      <aside aria-label="课程目录导航" className="hidden xl:block shrink-0 sticky top-[61px] h-[calc(100vh-61px)]">
         {sidebarBody}
       </aside>
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 xl:hidden flex">
+        <div role="dialog" aria-modal="true" aria-label="课程目录抽屉" className="fixed inset-0 z-50 xl:hidden flex">
           <div
             className="fixed inset-0 bg-slate-900/35 backdrop-blur-xs"
             onClick={onCloseMobile}

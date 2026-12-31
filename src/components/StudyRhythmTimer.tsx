@@ -50,6 +50,9 @@ export const StudyRhythmTimer: React.FC<StudyRhythmTimerProps> = ({
       {/* 顶部角落轻巧不打扰的胶囊按钮（44px 触控友好高度） */}
       <button
         type="button"
+        aria-expanded={openPopover}
+        aria-haspopup="dialog"
+        aria-label={`专注节奏剩余 ${formattedTime}，点击管理学习与护眼休息节奏`}
         onClick={() => setOpenPopover((prev) => !prev)}
         className={`min-h-[44px] px-3.5 py-1.5 rounded-full border flex items-center gap-2.5 text-sm font-medium transition-all cursor-pointer select-none shadow-xs ${
           isNearRest
@@ -74,7 +77,11 @@ export const StudyRhythmTimer: React.FC<StudyRhythmTimerProps> = ({
 
       {/* 展开的家长/孩子节奏控制面板 */}
       {openPopover && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-88 rounded-2xl bg-white border border-slate-200 shadow-xl p-4 z-40 text-slate-800">
+        <div
+          role="dialog"
+          aria-label="身心节奏守护设置"
+          className="absolute right-0 mt-2 w-80 sm:w-88 rounded-2xl bg-white border border-slate-200 shadow-xl p-4 z-40 text-slate-800"
+        >
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
               <h3 className="font-bold text-sm text-slate-800 flex items-center gap-1.5">

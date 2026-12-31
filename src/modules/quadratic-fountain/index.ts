@@ -7,7 +7,9 @@ import {
   QUADRATIC_SUMMARY,
   QUADRATIC_TRAPS,
 } from './config';
-import { QuadraticCanvas } from './QuadraticCanvas';
+import { lazyCanvas } from '../../utils/lazyCanvas';
+
+const QuadraticCanvas = lazyCanvas(() => import('./QuadraticCanvas').then((m) => m.QuadraticCanvas));
 
 export const quadraticFountainModule: TopicModule = {
   id: 'quadratic-fountain',

@@ -1,6 +1,9 @@
 import type { TopicModule } from '../../types/sandbox';
-import { createPhysicsOpticsThermalCanvas } from '../../engines/PhysicsOpticsThermalCanvas';
-import { createPhysicsElectricityCanvas } from '../../engines/PhysicsElectricityCanvas';
+import { lazyCanvas } from '../../utils/lazyCanvas';
+const createPhysicsOpticsThermalCanvas = (...args: Parameters<typeof import('../../engines/PhysicsOpticsThermalCanvas').createPhysicsOpticsThermalCanvas>) =>
+  lazyCanvas(() => import('../../engines/PhysicsOpticsThermalCanvas').then((m) => m.createPhysicsOpticsThermalCanvas(...args)));
+const createPhysicsElectricityCanvas = (...args: Parameters<typeof import('../../engines/PhysicsElectricityCanvas').createPhysicsElectricityCanvas>) =>
+  lazyCanvas(() => import('../../engines/PhysicsElectricityCanvas').then((m) => m.createPhysicsElectricityCanvas(...args)));
 
 const SpecificHeatCanvas = createPhysicsOpticsThermalCanvas('specific-heat-compare');
 const DynamicCircuitCanvas = createPhysicsElectricityCanvas('dynamic-rheostat-circuit');
@@ -175,6 +178,13 @@ export const GRADE_9_PHYSICS_MODULES: TopicModule[] = [
             isCorrect: true,
             diagnosis: '概念稳如磐石！无电压故无电流(0A)，但导体材料长短粗细没变，固有阻值依然是 20Ω！',
           },
+          {
+            id: 'C',
+            label: '电流为 0A，电阻变为无穷大（因为断开了电源）',
+            isCorrect: false,
+            trapTag: '把开关空气断路电阻误当导体自身电阻陷阱',
+            diagnosis: '很容易混淆的细节！断开电源确实让开关空气隙处电阻极大，但题目问的是【那段导体本身】的电阻！那截电阻丝的材料、长度和横截面积都没变，自身阻值依然是6V÷0.3A=20Ω！',
+          },
         ],
         shieldTip: '欧姆定律因果严：只能说“电流与电压成正比、与电阻成反比”，绝不能倒过来说“电阻与电压成正比”！',
       },
@@ -247,6 +257,13 @@ export const GRADE_9_PHYSICS_MODULES: TopicModule[] = [
             isCorrect: true,
             diagnosis: '电学高手！R甲 > R乙，串联电流相同由 P=I²R 知 P甲实 > P乙实，40W甲灯更亮！',
           },
+          {
+            id: 'C',
+            label: '两只灯一样亮（因为串联电流处处相等）',
+            isCorrect: false,
+            trapTag: '误以为电流相等实际功率就相等陷阱',
+            diagnosis: '串联电流I确实处处相等，但决定灯泡亮度的是【实际电功率P=I²R】，不单看电流！40W甲灯电阻(1210Ω)是100W乙灯(484Ω)的2.5倍，同电流下甲灯实际功率大得多！',
+          },
         ],
         shieldTip: '同额定电压两灯：瓦数小的电阻大；并联大瓦亮，串联小瓦亮！',
       },
@@ -267,6 +284,13 @@ export const GRADE_9_PHYSICS_MODULES: TopicModule[] = [
             label: '0.5A × (12Ω + 6Ω) = 9V',
             isCorrect: true,
             diagnosis: '木桶短板思维满分！串联电流取较小额定电流 0.5A，此时 L₁ 满载 6V、L₂ 分 3V，总电压最大 9V 安全无忧！',
+          },
+          {
+            id: 'C',
+            label: '1A × (12Ω + 6Ω) = 18V',
+            isCorrect: false,
+            trapTag: '串联迁就大额定电流烧毁小电流灯泡陷阱',
+            diagnosis: '冒烟警报！串联电流处处相等，如果按L₂的1A通电，额定电流只有0.5A的L₁会承受1A×12Ω=12V双倍电压当场烧断！串联保安全必须迁就较小的0.5A！',
           },
         ],
         shieldTip: '串联保安全看“最小额定电流”，并联保安全看“最小额定电压”！',

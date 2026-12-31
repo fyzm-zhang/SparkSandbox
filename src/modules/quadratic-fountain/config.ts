@@ -232,6 +232,13 @@ export const QUADRATIC_TRAPS: TrapQuestion[] = [
         isCorrect: true,
         diagnosis: '滴水不漏！指数 k²+1=2 解得 k=±1，同时严守二次项系数 k-1 ≠ 0 排除 k=1，只留 k = -1！',
       },
+      {
+        id: 'C',
+        label: '仅 k = 1',
+        isCorrect: false,
+        trapTag: '平方开根漏负解且未验二次项系数归零陷阱',
+        diagnosis: '双重踩坑啦！一来k²=1有±1两个解不能漏掉-1；二来把k=1代回系数(k-1)刚好等于0，二次项直接消失退化成一次函数y=3x了！去左侧画布把a滑到0看看抛物线塌成直线的瞬间吧！',
+      },
     ],
     shieldTip: '求二次函数参数，算出答案后第一件事：代回二次项系数检查等不等于 0！',
   },

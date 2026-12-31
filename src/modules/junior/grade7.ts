@@ -1,6 +1,9 @@
 import type { TopicModule } from '../../types/sandbox';
-import { createJuniorAlgebraCanvas } from '../../engines/JuniorAlgebraCoordCanvas';
-import { createJuniorGeometryCanvas } from '../../engines/JuniorGeometryCanvas';
+import { lazyCanvas } from '../../utils/lazyCanvas';
+const createJuniorAlgebraCanvas = (...args: Parameters<typeof import('../../engines/JuniorAlgebraCoordCanvas').createJuniorAlgebraCanvas>) =>
+  lazyCanvas(() => import('../../engines/JuniorAlgebraCoordCanvas').then((m) => m.createJuniorAlgebraCanvas(...args)));
+const createJuniorGeometryCanvas = (...args: Parameters<typeof import('../../engines/JuniorGeometryCanvas').createJuniorGeometryCanvas>) =>
+  lazyCanvas(() => import('../../engines/JuniorGeometryCanvas').then((m) => m.createJuniorGeometryCanvas(...args)));
 
 const AbsDistanceCanvas = createJuniorAlgebraCanvas('abs-distance');
 const LinearIntersectionCanvas = createJuniorAlgebraCanvas('linear-intersection');
@@ -105,6 +108,13 @@ export const GRADE_7_MODULES: TopicModule[] = [
             label: '2 - (-4) = 6',
             isCorrect: true,
             diagnosis: '一眼识破伪装！x 到 -4 和 +2 的距离之和，当 -4 ≤ x ≤ 2 时恒取最小值 6！',
+          },
+          {
+            id: 'C',
+            label: '0（因为绝对值最小能取0）',
+            isCorrect: false,
+            trapTag: '两绝对值零点不同却误取同时为0陷阱',
+            diagnosis: '单个绝对值最小确实是0，但这里有两个不同定点！x=-4时第二项是6，x=2时第一项是6，它们不可能同时为0！在左侧数轴拉动点x看看，两根橡皮筋总长最短只能到6！',
           },
         ],
         shieldTip: '看到 |x + m| 先改写成 |x - (-m)| 再标数轴定点！',
@@ -344,6 +354,13 @@ export const GRADE_7_MODULES: TopicModule[] = [
             isCorrect: true,
             diagnosis: '满分临界直觉！代入 m = 2 检验：{x > 2 且 x ≤ 2} 交集为空无解，符合题意，果断带上等号 m ≤ 2！',
           },
+          {
+            id: 'C',
+            label: 'm ≥ 2',
+            isCorrect: false,
+            trapTag: '把“无解”与“有解”开口方向搞反陷阱',
+            diagnosis: '方向反啦！如果m>2（比如取m=5），x>2和x≤5在数轴2到5之间有一大片公共解！要让两条射线背道而驰没有公共部分，m必须在2或2的左边（m≤2），去左侧画布拉拉看！',
+          },
         ],
         shieldTip: '含参不等式定等号唯一神技：把临界数字直接代回原不等式组单独检验！',
       },
@@ -364,6 +381,13 @@ export const GRADE_7_MODULES: TopicModule[] = [
             label: 'x ≤ 2',
             isCorrect: true,
             diagnosis: '非常稳健！两边同除以 -2 立刻翻转不等号得 x ≤ 2！',
+          },
+          {
+            id: 'C',
+            label: 'x ≤ -2',
+            isCorrect: false,
+            trapTag: '移项变号后除负数漏消负号陷阱',
+            diagnosis: '不等号方向翻对了，但数字正负号算错啦！4移到右边变成-4（即-2x≥-4），两边同除以-2时负负得正：(-4)÷(-2)=+2，所以解集是x≤2！',
           },
         ],
         shieldTip: '系数化 1 看正负：除以负数，不等号立刻掉头！',

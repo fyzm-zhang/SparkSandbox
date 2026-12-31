@@ -67,8 +67,8 @@ export const PhysicsOpticsThermalCanvas: React.FC<PhysicsOpticsThermalCanvasProp
         const t = params.time ?? 4;
         const bp = Math.round(params.boilingPoint ?? 100);
         // 0..3min: -15 -> 0℃(冰升温); 3..7min: 0℃(固液共存熔化); 7..11min: 0 -> bp(水升温); 11..15min: bp(沸腾)
-        let temp = -15;
-        let stateStr = '固态冰升温中';
+        let temp: number;
+        let stateStr: string;
         if (t <= 3) {
           temp = -15 + (t / 3) * 15;
           stateStr = '固态冰吸热升温';

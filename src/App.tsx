@@ -1,11 +1,14 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import { Gamepad2, AlertTriangle, ShieldCheck, Award } from 'lucide-react';
 import {
   JUNIOR_HIGH_ROADMAP_PREVIEWS,
-  MATH_MODULES,
-  PHYSICS_MODULES,
-  TOPIC_MODULES,
+  MATH_CATALOG,
+  MODULE_CATALOG,
+  PHYSICS_CATALOG,
+  getCachedModule,
   getModuleSubjectKey,
+  loadAllModules,
+  loadModuleById,
   type SubjectKey,
 } from './modules/registry';
 import type {
@@ -26,19 +29,23 @@ import { LearningReportPanel } from './components/LearningReportPanel';
 import { RestOverlay } from './components/RestOverlay';
 import { soundEngine } from './utils/sound';
 import {
-  createEmptyModuleProgress,
   loadAllProgress,
   loadLearnerName,
+  loadRhythmSnapshot,
   saveAllProgress,
   saveLearnerName,
+  saveRhythmSnapshot,
+  createEmptyModuleProgress,
 } from './utils/storage';
-import {
-  exportAllStudiedSummaryHtml,
-  exportModuleHtmlReport,
-  exportModuleMarkdownReport,
-} from './utils/reportExporter';
 
 type LearningStepTab = 'explore' | 'pitfalls' | 'traps' | 'report';
+
+/** 从 URL 的 #模块id 读取当前课（刷新不丢位置、可分享单课链接） */
+function getModuleIdFromHash(): string | null {
+  if (typeof window === 'undefined') return null;
+  const id = decodeURIComponent(window.location.hash.replace(/^#/, ''));
+  return MODULE_CATALOG.some((m) => m.id === id) ? id : null;
+}
 
 function getInitialParamsForModule(
   mod: TopicModule,
@@ -56,47 +63,90 @@ function getInitialParamsForModule(
 }
 
 export const App: React.FC = () => {
-  const [activeModuleId, setActiveModuleId] = useState<string>(TOPIC_MODULES[0].id);
-  const activeModule =
-    TOPIC_MODULES.find((m) => m.id === activeModuleId) ?? TOPIC_MODULES[0];
+  const [activeModuleId, setActiveModuleId] = useState<string>(
+    () => getModuleIdFromHash() ?? MODULE_CATALOG[0].id
+  );
+  const activeCatalogMeta =
+    MODULE_CATALOG.find((m) => m.id === activeModuleId) ?? MODULE_CATALOG[0];
+  const [loadedModule, setLoadedModule] = useState<TopicModule | null>(() =>
+    getCachedModule(activeCatalogMeta.id)
+  );
+  const activeModule = loadedModule?.id === activeCatalogMeta.id ? loadedModule : null;
   const [activeSubject, setActiveSubject] = useState<SubjectKey>(() =>
-    getModuleSubjectKey(activeModule)
+    getModuleSubjectKey(activeCatalogMeta)
   );
   const [lastModuleBySubject, setLastModuleBySubject] = useState<Record<SubjectKey, string>>({
-    math: MATH_MODULES[0].id,
-    physics: PHYSICS_MODULES[0].id,
+    math: MATH_CATALOG[0].id,
+    physics: PHYSICS_CATALOG[0].id,
   });
 
   const [allProgress, setAllProgress] = useState<AllLearningProgress>(() => loadAllProgress());
   const [learnerName, setLearnerName] = useState<string>(() => loadLearnerName());
 
-  const firstQuestId = activeModule.quests[0]?.id ?? null;
-  const [activeQuestId, setActiveQuestId] = useState<string | null>(firstQuestId);
+  const [activeQuestId, setActiveQuestId] = useState<string | null>(
+    () => activeModule?.quests[0]?.id ?? null
+  );
   const [activeTab, setActiveTab] = useState<LearningStepTab>('explore');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
 
   const [params, setParams] = useState<Record<string, number>>(() =>
-    getInitialParamsForModule(activeModule, firstQuestId)
+    activeModule ? getInitialParamsForModule(activeModule, activeModule.quests[0]?.id ?? null) : {}
   );
   const [lastChangedKey, setLastChangedKey] = useState<string | null>(null);
   const [presetNote, setPresetNote] = useState<string | null>(null);
   const [muted, setMuted] = useState<boolean>(false);
 
-  // 防沉迷番茄钟状态
-  const [rhythmConfig, setRhythmConfig] = useState<RhythmConfig>({
-    studyMinutes: 20,
-    restMinutes: 5,
-    strictRest: false,
-  });
-  const [rhythmPhase, setRhythmPhase] = useState<'studying' | 'resting'>('studying');
-  const [studySecondsLeft, setStudySecondsLeft] = useState<number>(20 * 60);
-  const [restSecondsLeft, setRestSecondsLeft] = useState<number>(5 * 60);
-  const [isTimerPaused, setIsTimerPaused] = useState<boolean>(false);
+  // 按年级/学科懒加载当前课程模块
+  useEffect(() => {
+    let cancelled = false;
+    loadModuleById(activeCatalogMeta.id).then((mod) => {
+      if (cancelled || !mod) return;
+      setLoadedModule((prev) => {
+        if (prev?.id === mod.id) return prev;
+        const firstQ = mod.quests[0]?.id ?? null;
+        setActiveQuestId(firstQ);
+        setParams(getInitialParamsForModule(mod, firstQ));
+        return mod;
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeCatalogMeta.id]);
+
+  // 防沉迷番茄钟状态：只保存“阶段结束时间戳”，刷新页面后按时间差继续计时
+  const [initialSnap] = useState(() => loadRhythmSnapshot());
+  const [rhythmConfig, setRhythmConfig] = useState<RhythmConfig>(() =>
+    initialSnap
+      ? {
+          studyMinutes: initialSnap.studyMinutes,
+          restMinutes: initialSnap.restMinutes,
+          strictRest: initialSnap.strictRest,
+        }
+      : { studyMinutes: 20, restMinutes: 5, strictRest: false }
+  );
+  const [rhythmPhase, setRhythmPhase] = useState<'studying' | 'resting'>(
+    () => initialSnap?.phase ?? 'studying'
+  );
+  const [pausedSecondsLeft, setPausedSecondsLeft] = useState<number | null>(
+    () => initialSnap?.pausedSecondsLeft ?? null
+  );
+  const [phaseEndsAt, setPhaseEndsAt] = useState<number | null>(() =>
+    initialSnap && (initialSnap.endsAt !== null || initialSnap.pausedSecondsLeft !== null)
+      ? initialSnap.endsAt
+      : Date.now() + 20 * 60 * 1000
+  );
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const phaseSecondsLeft =
+    pausedSecondsLeft ?? Math.max(0, Math.ceil(((phaseEndsAt ?? nowMs) - nowMs) / 1000));
+  const isTimerPaused = pausedSecondsLeft !== null;
+  const studySecondsLeft = rhythmPhase === 'studying' ? phaseSecondsLeft : 0;
+  const restSecondsLeft = rhythmPhase === 'resting' ? phaseSecondsLeft : 0;
 
   const currentModuleProgress =
-    allProgress[activeModule.id] ?? createEmptyModuleProgress();
+    allProgress[activeCatalogMeta.id] ?? createEmptyModuleProgress();
   const solvedIds = currentModuleProgress.solvedQuestIds;
-  const activeQuest = activeModule.quests.find((q) => q.id === activeQuestId) ?? null;
+  const activeQuest = activeModule?.quests.find((q) => q.id === activeQuestId) ?? null;
   const isCurrentQuestSolved = activeQuest ? solvedIds.includes(activeQuest.id) : false;
 
   // 持久化学习进度
@@ -129,27 +179,50 @@ export const App: React.FC = () => {
 
   // 切换知识点模块
   const handleSelectModule = (id: string) => {
-    const nextMod = TOPIC_MODULES.find((m) => m.id === id);
-    if (!nextMod) return;
-    const subj = getModuleSubjectKey(nextMod);
-    const nextFirstQuest = nextMod.quests[0]?.id ?? null;
+    const nextMeta = MODULE_CATALOG.find((m) => m.id === id);
+    if (!nextMeta) return;
+    const subj = getModuleSubjectKey(nextMeta);
     setActiveSubject(subj);
     setLastModuleBySubject((prev) => ({ ...prev, [subj]: id }));
     setActiveModuleId(id);
-    setActiveQuestId(nextFirstQuest);
     setActiveTab('explore');
-    setParams(getInitialParamsForModule(nextMod, nextFirstQuest));
     setLastChangedKey(null);
     setPresetNote(null);
+    const cached = getCachedModule(id);
+    if (cached) {
+      const nextFirstQuest = cached.quests[0]?.id ?? null;
+      setLoadedModule(cached);
+      setActiveQuestId(nextFirstQuest);
+      setParams(getInitialParamsForModule(cached, nextFirstQuest));
+    }
   };
+
+  // URL 路由：当前课写入 #模块id；手动改地址或打开分享链接时跳到对应课
+  const selectModuleRef = useRef(handleSelectModule);
+  useEffect(() => {
+    selectModuleRef.current = handleSelectModule;
+  });
+  useEffect(() => {
+    if (window.location.hash !== `#${activeModuleId}`) {
+      window.history.replaceState(null, '', `#${activeModuleId}`);
+    }
+  }, [activeModuleId]);
+  useEffect(() => {
+    const onHashChange = () => {
+      const id = getModuleIdFromHash();
+      if (id) selectModuleRef.current(id);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   // 切换学科大类（数学 <-> 物理）自动恢复或进入该学科首课
   const handleSelectSubject = (subj: SubjectKey) => {
     setActiveSubject(subj);
-    if (getModuleSubjectKey(activeModule) !== subj) {
+    if (getModuleSubjectKey(activeCatalogMeta) !== subj) {
       const targetId =
         lastModuleBySubject[subj] ??
-        (subj === 'physics' ? PHYSICS_MODULES[0].id : MATH_MODULES[0].id);
+        (subj === 'physics' ? PHYSICS_CATALOG[0].id : MATH_CATALOG[0].id);
       handleSelectModule(targetId);
     }
   };
@@ -159,7 +232,7 @@ export const App: React.FC = () => {
     setActiveQuestId(questId);
     setPresetNote(null);
     setLastChangedKey(null);
-    if (questId !== null) {
+    if (questId !== null && activeModule) {
       const targetQuest = activeModule.quests.find((q) => q.id === questId);
       if (targetQuest && !solvedIds.includes(questId)) {
         setParams({ ...targetQuest.initialParams });
@@ -179,7 +252,7 @@ export const App: React.FC = () => {
           !solvedIds.includes(activeQuest.id) &&
           activeQuest.checkSuccess(next)
         ) {
-          updateModuleProgress(activeModule.id, (prog) => ({
+          updateModuleProgress(activeCatalogMeta.id, (prog) => ({
             ...prog,
             solvedQuestIds: prog.solvedQuestIds.includes(activeQuest.id)
               ? prog.solvedQuestIds
@@ -190,7 +263,7 @@ export const App: React.FC = () => {
         return next;
       });
     },
-    [activeQuest, solvedIds, activeModule.id, updateModuleProgress]
+    [activeQuest, solvedIds, activeCatalogMeta.id, updateModuleProgress]
   );
 
   const handleApplyPreset = (preset: PresetItem) => {
@@ -200,23 +273,29 @@ export const App: React.FC = () => {
     setPresetNote(preset.note);
   };
 
+  // 重置只还原参数，不删除通关记录
   const handleResetParams = () => {
+    if (!activeModule) return;
     setPresetNote(null);
     setLastChangedKey(null);
-    if (activeQuest) {
-      updateModuleProgress(activeModule.id, (prog) => ({
-        ...prog,
-        solvedQuestIds: prog.solvedQuestIds.filter((id) => id !== activeQuest.id),
-      }));
-      setParams({ ...activeQuest.initialParams });
-    } else {
-      setParams(getInitialParamsForModule(activeModule, null));
-    }
+    setParams(getInitialParamsForModule(activeModule, activeQuest?.id ?? null));
+  };
+
+  // 清除本关记录并重玩（单独按钮触发）
+  const handleReplayQuest = () => {
+    if (!activeQuest) return;
+    updateModuleProgress(activeCatalogMeta.id, (prog) => ({
+      ...prog,
+      solvedQuestIds: prog.solvedQuestIds.filter((id) => id !== activeQuest.id),
+    }));
+    setPresetNote(null);
+    setLastChangedKey(null);
+    setParams({ ...activeQuest.initialParams });
   };
 
   // 易错点阅读与画布投射
   const handleMarkPitfallRead = (pitfallId: string) => {
-    updateModuleProgress(activeModule.id, (prog) => ({
+    updateModuleProgress(activeCatalogMeta.id, (prog) => ({
       ...prog,
       readPitfallIds: prog.readPitfallIds.includes(pitfallId)
         ? prog.readPitfallIds
@@ -243,7 +322,7 @@ export const App: React.FC = () => {
       soundEngine.playLaunchPop();
     }
 
-    updateModuleProgress(activeModule.id, (prog) => {
+    updateModuleProgress(activeCatalogMeta.id, (prog) => {
       const existing = prog.trapAttempts[trap.id];
       if (!existing) {
         return {
@@ -283,45 +362,69 @@ export const App: React.FC = () => {
     soundEngine.playLaunchPop();
   };
 
-  // 番茄钟计时循环
+  // 番茄钟：每秒刷新“当前时间”，剩余秒数由结束时间戳推算
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      if (rhythmPhase === 'studying') {
-        if (isTimerPaused) return;
-        setStudySecondsLeft((prev) => {
-          if (prev <= 1) {
-            setRhythmPhase('resting');
-            setRestSecondsLeft(rhythmConfig.restMinutes * 60);
-            soundEngine.playRestBell();
-            return 0;
-          }
-          return prev - 1;
-        });
-      } else {
-        setRestSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
-      }
-    }, 1000);
+    const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
     return () => window.clearInterval(timer);
-  }, [rhythmPhase, isTimerPaused, rhythmConfig.restMinutes]);
+  }, []);
+
+  // 学习阶段到点自动进入休息
+  useEffect(() => {
+    if (rhythmPhase === 'studying' && !isTimerPaused && phaseSecondsLeft <= 0) {
+      setRhythmPhase('resting');
+      setPhaseEndsAt(Date.now() + rhythmConfig.restMinutes * 60 * 1000);
+      soundEngine.playRestBell();
+    }
+  }, [rhythmPhase, isTimerPaused, phaseSecondsLeft, rhythmConfig.restMinutes]);
+
+  // 持久化计时状态，刷新页面无法绕过休息
+  useEffect(() => {
+    saveRhythmSnapshot({
+      phase: rhythmPhase,
+      endsAt: phaseEndsAt,
+      pausedSecondsLeft,
+      ...rhythmConfig,
+    });
+  }, [rhythmPhase, phaseEndsAt, pausedSecondsLeft, rhythmConfig]);
+
+  const restartStudyCountdown = (minutes: number) => {
+    const secs = minutes * 60;
+    if (isTimerPaused) {
+      setPausedSecondsLeft(secs);
+    } else {
+      setPhaseEndsAt(Date.now() + secs * 1000);
+    }
+  };
+
+  const handleTogglePause = () => {
+    if (isTimerPaused) {
+      setPhaseEndsAt(Date.now() + (pausedSecondsLeft ?? 0) * 1000);
+      setPausedSecondsLeft(null);
+    } else {
+      setPausedSecondsLeft(phaseSecondsLeft);
+      setPhaseEndsAt(null);
+    }
+  };
 
   const handleUpdateRhythmConfig = (next: RhythmConfig) => {
     const studyChanged = next.studyMinutes !== rhythmConfig.studyMinutes;
     setRhythmConfig(next);
     if (studyChanged && rhythmPhase === 'studying') {
-      setStudySecondsLeft(next.studyMinutes * 60);
+      restartStudyCountdown(next.studyMinutes);
     }
   };
 
   const handleStartRestNow = () => {
     setRhythmPhase('resting');
-    setRestSecondsLeft(rhythmConfig.restMinutes * 60);
+    setPausedSecondsLeft(null);
+    setPhaseEndsAt(Date.now() + rhythmConfig.restMinutes * 60 * 1000);
     soundEngine.playRestBell();
   };
 
   const handleFinishRest = () => {
     setRhythmPhase('studying');
-    setStudySecondsLeft(rhythmConfig.studyMinutes * 60);
-    setIsTimerPaused(false);
+    setPausedSecondsLeft(null);
+    setPhaseEndsAt(Date.now() + rhythmConfig.studyMinutes * 60 * 1000);
   };
 
   const handleToggleMute = () => {
@@ -332,10 +435,19 @@ export const App: React.FC = () => {
     });
   };
 
-  const CanvasComponent = activeModule.CanvasComponent;
-  const solvedTrapsCount = activeModule.traps.filter(
-    (t) => currentModuleProgress.trapAttempts[t.id]?.isNowSolved
-  ).length;
+  const handleExportTotalSummary = async () => {
+    const [{ all }, exporter] = await Promise.all([
+      loadAllModules(),
+      import('./utils/reportExporter'),
+    ]);
+    exporter.exportAllStudiedSummaryHtml(all, allProgress, learnerName);
+  };
+
+  const CanvasComponent = activeModule?.CanvasComponent ?? null;
+  const solvedTrapsCount = activeModule
+    ? activeModule.traps.filter((t) => currentModuleProgress.trapAttempts[t.id]?.isNowSolved).length
+    : activeCatalogMeta.trapIds.filter((tid) => currentModuleProgress.trapAttempts[tid]?.isNowSolved)
+        .length;
 
   const STEP_TABS: {
     id: LearningStepTab;
@@ -346,19 +458,19 @@ export const App: React.FC = () => {
     {
       id: 'explore',
       label: '1.动手闯关',
-      badge: `${solvedIds.length}/${activeModule.quests.length}`,
+      badge: `${solvedIds.length}/${activeModule?.quests.length ?? activeCatalogMeta.questCount}`,
       icon: Gamepad2,
     },
     {
       id: 'pitfalls',
       label: '2.易错避坑',
-      badge: `${activeModule.pitfalls.length}例`,
+      badge: `${activeModule?.pitfalls.length ?? '-'}例`,
       icon: AlertTriangle,
     },
     {
       id: 'traps',
       label: '3.陷阱挑战',
-      badge: `${solvedTrapsCount}/${activeModule.traps.length}`,
+      badge: `${solvedTrapsCount}/${activeModule?.traps.length ?? activeCatalogMeta.trapIds.length}`,
       icon: ShieldCheck,
     },
     {
@@ -372,18 +484,18 @@ export const App: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F5F0] text-slate-800">
       <HeaderBar
-        activeModule={activeModule}
+        activeModule={activeCatalogMeta}
         activeSubject={activeSubject}
         onSelectSubject={handleSelectSubject}
-        totalModulesCount={TOPIC_MODULES.length}
+        totalModulesCount={MODULE_CATALOG.length}
         onOpenMobileCurriculum={() => setMobileSidebarOpen(true)}
         muted={muted}
         onToggleMute={handleToggleMute}
         secondsLeft={studySecondsLeft}
         isPaused={isTimerPaused}
         rhythmConfig={rhythmConfig}
-        onTogglePause={() => setIsTimerPaused((p) => !p)}
-        onResetStudy={() => setStudySecondsLeft(rhythmConfig.studyMinutes * 60)}
+        onTogglePause={handleTogglePause}
+        onResetStudy={() => restartStudyCountdown(rhythmConfig.studyMinutes)}
         onStartRestNow={handleStartRestNow}
         onUpdateRhythmConfig={handleUpdateRhythmConfig}
       />
@@ -391,16 +503,14 @@ export const App: React.FC = () => {
       <div className="flex-1 flex max-w-[1440px] w-full mx-auto">
         {/* 左侧：中小学多学科课本目录树 */}
         <CurriculumSidebar
-          modules={TOPIC_MODULES}
+          modules={MODULE_CATALOG}
           activeSubject={activeSubject}
           onSelectSubject={handleSelectSubject}
           roadmapPreviews={JUNIOR_HIGH_ROADMAP_PREVIEWS}
-          activeModule={activeModule}
+          activeModuleId={activeCatalogMeta.id}
           allProgress={allProgress}
           onSelectModule={handleSelectModule}
-          onExportTotalReport={() =>
-            exportAllStudiedSummaryHtml(TOPIC_MODULES, allProgress, learnerName)
-          }
+          onExportTotalReport={handleExportTotalSummary}
           mobileOpen={mobileSidebarOpen}
           onCloseMobile={() => setMobileSidebarOpen(false)}
         />
@@ -409,29 +519,50 @@ export const App: React.FC = () => {
         <main className="flex-1 min-w-0 px-3 sm:px-6 py-4 sm:py-6">
           <div className="mb-4">
             <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-sky-700 mb-1">
-              <span>{activeModule.subject}</span>
+              <span>{activeCatalogMeta.subject}</span>
               <span>•</span>
-              <span>{activeModule.grade}</span>
+              <span>{activeCatalogMeta.grade}</span>
               <span>•</span>
-              <span>{activeModule.chapter}</span>
+              <span>{activeCatalogMeta.chapter}</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-              {activeModule.title}
+              {activeCatalogMeta.title}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 mt-1">{activeModule.subtitle}</p>
+            {activeModule && (
+              <p className="text-xs sm:text-sm text-slate-600 mt-1">{activeModule.subtitle}</p>
+            )}
           </div>
 
+          {!activeModule || !CanvasComponent ? (
+            <div
+              role="status"
+              className="min-h-[360px] rounded-3xl bg-white border border-slate-200/90 flex items-center justify-center text-sm text-slate-500"
+            >
+              课程模块加载中…
+            </div>
+          ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
             {/* 左栏/上方：动态交互画布（在任何学习步骤下都保持可见，随时联动验证！） */}
             <div className="lg:col-span-7 space-y-4">
-              <CanvasComponent
-                params={params}
-                onParamChange={handleParamChange}
-                activeQuest={activeTab === 'explore' ? activeQuest : null}
-                isQuestSolved={isCurrentQuestSolved}
-                lastChangedKey={lastChangedKey}
-                presetNote={presetNote}
-              />
+              <Suspense
+                fallback={
+                  <div
+                    role="status"
+                    className="min-h-[320px] rounded-3xl bg-white border border-slate-200/90 flex items-center justify-center text-sm text-slate-500"
+                  >
+                    实验台加载中…
+                  </div>
+                }
+              >
+                <CanvasComponent
+                  params={params}
+                  onParamChange={handleParamChange}
+                  activeQuest={activeTab === 'explore' ? activeQuest : null}
+                  isQuestSolved={isCurrentQuestSolved}
+                  lastChangedKey={lastChangedKey}
+                  presetNote={presetNote}
+                />
+              </Suspense>
 
               {/* 当切换到避坑或陷阱挑战标签时，画布下方依然提供参数控制台方便孩子自己动手验证 */}
               {activeTab !== 'explore' && (
@@ -449,7 +580,11 @@ export const App: React.FC = () => {
             {/* 右栏/下方：四步完整学习闭环面板 */}
             <div className="lg:col-span-5 space-y-4">
               {/* 四步闭环导航条（44px+ 平板触控友好） */}
-              <div className="bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-2xs grid grid-cols-4 gap-1">
+              <div
+                role="tablist"
+                aria-label="四步学习闭环"
+                className="bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-2xs grid grid-cols-4 gap-1"
+              >
                 {STEP_TABS.map((tab) => {
                   const Icon = tab.icon;
                   const active = activeTab === tab.id;
@@ -457,6 +592,8 @@ export const App: React.FC = () => {
                     <button
                       key={tab.id}
                       type="button"
+                      role="tab"
+                      aria-selected={active}
                       onClick={() => setActiveTab(tab.id)}
                       className={`min-h-[46px] px-1.5 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-center transition cursor-pointer ${
                         active
@@ -464,12 +601,12 @@ export const App: React.FC = () => {
                           : 'hover:bg-slate-100 text-slate-600'
                       }`}
                     >
-                      <div className="flex items-center gap-1 text-[11px] sm:text-xs font-extrabold">
+                      <div className="flex items-center gap-1 text-xs font-extrabold">
                         <Icon className="w-3.5 h-3.5 shrink-0" />
                         <span className="truncate">{tab.label}</span>
                       </div>
                       <span
-                        className={`text-[10px] font-semibold ${
+                        className={`text-xs font-semibold ${
                           active ? 'text-sky-100' : 'text-slate-400'
                         }`}
                       >
@@ -488,6 +625,7 @@ export const App: React.FC = () => {
                     solvedIds={solvedIds}
                     params={params}
                     onSelectQuest={handleSelectQuest}
+                    onReplayQuest={handleReplayQuest}
                   />
                   <ParameterPanel
                     paramsMeta={activeModule.params}
@@ -525,23 +663,26 @@ export const App: React.FC = () => {
                   learnerName={learnerName}
                   onChangeLearnerName={handleChangeLearnerName}
                   onExportHtml={() =>
-                    exportModuleHtmlReport(activeModule, currentModuleProgress, learnerName)
+                    import('./utils/reportExporter').then((m) =>
+                      m.exportModuleHtmlReport(activeModule, currentModuleProgress, learnerName)
+                    )
                   }
                   onExportMarkdown={() =>
-                    exportModuleMarkdownReport(activeModule, currentModuleProgress, learnerName)
+                    import('./utils/reportExporter').then((m) =>
+                      m.exportModuleMarkdownReport(activeModule, currentModuleProgress, learnerName)
+                    )
                   }
-                  onExportTotalHtml={() =>
-                    exportAllStudiedSummaryHtml(TOPIC_MODULES, allProgress, learnerName)
-                  }
+                  onExportTotalHtml={handleExportTotalSummary}
                 />
               )}
             </div>
           </div>
+          )}
         </main>
       </div>
 
       <footer className="py-3 px-4 text-center text-xs text-slate-400 border-t border-slate-200/60">
-        悟理沙盒 SparkSandbox V3.5 · 数学(1-9年级34单元) + 物理(8-9年级12单元)双科全覆盖（MIT License）
+        悟理沙盒 SparkSandbox V3.5 · 数学(1-9年级精选重难点34单元) + 物理(8-9年级精选重难点12单元)（MIT License）
       </footer>
 
       {rhythmPhase === 'resting' && (

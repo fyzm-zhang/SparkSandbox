@@ -78,19 +78,19 @@ export const LearningReportPanel: React.FC<LearningReportPanelProps> = ({
           <div className="text-lg font-extrabold text-sky-700">
             {solvedQuests}/{totalQuests}
           </div>
-          <div className="text-[11px] font-semibold text-sky-900/75 mt-0.5">动手闯关</div>
+          <div className="text-xs font-semibold text-sky-900/75 mt-0.5">动手闯关</div>
         </div>
         <div className="p-3 rounded-2xl bg-amber-50/80 border border-amber-100">
           <div className="text-lg font-extrabold text-amber-700">
             {readPitfalls}/{totalPitfalls}
           </div>
-          <div className="text-[11px] font-semibold text-amber-900/75 mt-0.5">易错辨析</div>
+          <div className="text-xs font-semibold text-amber-900/75 mt-0.5">易错辨析</div>
         </div>
         <div className="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-100">
           <div className="text-lg font-extrabold text-emerald-700">
             {firstPassTraps.length}/{module.traps.length}
           </div>
-          <div className="text-[11px] font-semibold text-emerald-900/75 mt-0.5">首次防坑成功</div>
+          <div className="text-xs font-semibold text-emerald-900/75 mt-0.5">首次防坑成功</div>
         </div>
       </div>
 

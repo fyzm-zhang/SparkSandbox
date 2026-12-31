@@ -1,6 +1,9 @@
 import type { TopicModule } from '../../types/sandbox';
-import { createPhysicsOpticsThermalCanvas } from '../../engines/PhysicsOpticsThermalCanvas';
-import { createPhysicsMechanicsCanvas } from '../../engines/PhysicsMechanicsCanvas';
+import { lazyCanvas } from '../../utils/lazyCanvas';
+const createPhysicsOpticsThermalCanvas = (...args: Parameters<typeof import('../../engines/PhysicsOpticsThermalCanvas').createPhysicsOpticsThermalCanvas>) =>
+  lazyCanvas(() => import('../../engines/PhysicsOpticsThermalCanvas').then((m) => m.createPhysicsOpticsThermalCanvas(...args)));
+const createPhysicsMechanicsCanvas = (...args: Parameters<typeof import('../../engines/PhysicsMechanicsCanvas').createPhysicsMechanicsCanvas>) =>
+  lazyCanvas(() => import('../../engines/PhysicsMechanicsCanvas').then((m) => m.createPhysicsMechanicsCanvas(...args)));
 
 const RefractionLaserCanvas = createPhysicsOpticsThermalCanvas('refraction-laser');
 const ConvexLensCanvas = createPhysicsOpticsThermalCanvas('convex-lens-bench');
@@ -109,6 +112,13 @@ export const GRADE_8_PHYSICS_MODULES: TopicModule[] = [
             label: '直接正对看到的“鱼”（虚像）发射',
             isCorrect: true,
             diagnosis: '物理悟性满分！在折射中光路是可逆的——鱼反射的光怎么折进你眼睛，你的激光原路射回去就怎么折中真鱼！',
+          },
+          {
+            id: 'C',
+            label: '瞄准看到的“鱼”的正上方发射',
+            isCorrect: false,
+            trapTag: '把空气斜射入水的偏折方向记反陷阱',
+            diagnosis: '方向偏啦！激光从空气斜射入水是向法线靠拢（往下偏折），如果你往看到的鱼上方瞄，激光进水后只会从真鱼头顶上方擦过去！利用光路可逆直接瞄准看到的虚像即可一击必中！',
           },
         ],
         shieldTip: '叉鱼瞄下方（直线运动），激光照鱼直瞄像（光路可逆）！',
@@ -370,6 +380,13 @@ export const GRADE_8_PHYSICS_MODULES: TopicModule[] = [
             isCorrect: true,
             diagnosis: '物理思维无敌！4N匀速说明滑动摩擦力就是4N；拉力变9N时压力与粗糙度未变，滑动摩擦力仍为4N！',
           },
+          {
+            id: 'C',
+            label: '5N（9N减去4N的差值）',
+            isCorrect: false,
+            trapTag: '把加速合力误当滑动摩擦力陷阱',
+            diagnosis: '你算出来的9N-4N=5N其实是推着木块加速前进的【合力】，不是摩擦力哦！去左侧画布把拉力拉到9N观察：只要压力和粗糙度不变，滑动摩擦力始终稳稳锁在4N！',
+          },
         ],
         shieldTip: '做摩擦力题先判状态：静止匀速看拉力（平衡），加速减速看压力与粗糙度（定值）！',
       },
@@ -391,6 +408,13 @@ export const GRADE_8_PHYSICS_MODULES: TopicModule[] = [
             label: '等于 60N',
             isCorrect: true,
             diagnosis: '完全正确！静止即平衡态，静摩擦力严格等于水平推力 60N！',
+          },
+          {
+            id: 'C',
+            label: '等于 0N（因为讲台桌根本没移动）',
+            isCorrect: false,
+            trapTag: '误以为必须动起来才有摩擦力陷阱',
+            diagnosis: '没动不代表没有摩擦力！你已经用了60N往右推它，讲台桌对地面有向右滑动的【相对运动趋势】，地面正是靠产生向左60N的静摩擦力才把它稳稳抵消住的！',
           },
         ],
         shieldTip: '只要看到“没推动、握在空中静止、匀速爬杆”，二话不说二力平衡相等！',
@@ -471,6 +495,13 @@ export const GRADE_8_PHYSICS_MODULES: TopicModule[] = [
             isCorrect: true,
             diagnosis: '中考热门压轴选择一击必杀！倒过来下部窄导致水深 h 变大 ⇒ p水=ρgh 变大；整体总重力不变 ⇒ 对桌面压力 F桌=G总 不变！',
           },
+          {
+            id: 'C',
+            label: 'p水 变大，F桌 变大（因为瓶盖接触面积更小）',
+            isCorrect: false,
+            trapTag: '把桌面压强变大误当桌面压力变大陷阱',
+            diagnosis: '前半句p水变大答对啦，后半句把“桌面压强”和“桌面压力”看串了！倒立后接触面积S变小，变大的是桌面的【压强】，而水平桌面受到的【压力F桌】始终等于整瓶水的总重G总，保持不变！',
+          },
         ],
         shieldTip: '固体桌面先找总重 F=G总 再除 S；液体杯底先盯水深 p=ρgh 再乘 S！',
       },
@@ -549,6 +580,13 @@ export const GRADE_8_PHYSICS_MODULES: TopicModule[] = [
             label: 'F浮 不变，船身上浮一些（V排 变小）',
             isCorrect: true,
             diagnosis: '大彻大悟！始终漂浮故 F浮 = G船 不变；又因 F浮 = ρ液gV排，海水 ρ液 变大故 V排 变小，船身上浮一些！',
+          },
+          {
+            id: 'C',
+            label: 'F浮 不变，吃水体积 V排 也不变',
+            isCorrect: false,
+            trapTag: '混淆船身总体积与水下排开体积陷阱',
+            diagnosis: '前半句F浮不变全对！但如果水下V排也不变，根据F浮=ρ液gV排，海水密度ρ液变大了，乘出来的浮力岂不就变大失衡了？所以船身一定会往上浮起一点让V排变小！',
           },
         ],
         shieldTip: '漂浮悬浮是一家，浮力永远等于它自己的重力 G（轮船、密度计换液体浮力永不变）！',

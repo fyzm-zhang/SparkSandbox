@@ -1,11 +1,11 @@
 import React from 'react';
 import { Sparkles, Volume2, VolumeX, Menu, Calculator, Atom } from 'lucide-react';
-import type { RhythmConfig, TopicModule } from '../types/sandbox';
+import type { RhythmConfig } from '../types/sandbox';
 import type { SubjectKey } from '../modules/registry';
 import { StudyRhythmTimer } from './StudyRhythmTimer';
 
 interface HeaderBarProps {
-  activeModule: TopicModule;
+  activeModule: { subject: string; grade: string; chapter: string };
   activeSubject: SubjectKey;
   onSelectSubject: (subj: SubjectKey) => void;
   totalModulesCount: number;
@@ -45,6 +45,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
           <button
             type="button"
             onClick={onOpenMobileCurriculum}
+            aria-label="打开中小学选课目录"
             className="xl:hidden min-h-[44px] px-3 rounded-xl bg-white hover:bg-sky-50 border border-slate-200/90 text-slate-800 text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition cursor-pointer shrink-0"
             title="打开中小学选课目录"
           >
@@ -62,7 +63,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                 悟理沙盒
               </h1>
               <span
-                className={`hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold truncate ${
+                className={`hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold truncate ${
                   activeSubject === 'physics'
                     ? 'bg-indigo-100 text-indigo-800'
                     : 'bg-sky-100 text-sky-800'
@@ -77,9 +78,14 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
           </div>
 
           {/* 顶栏快捷学科切换（平板与桌面均可一键切换数学/物理） */}
-          <div className="hidden sm:flex items-center gap-1 p-1 rounded-xl bg-white/90 border border-slate-200/80 ml-2 shrink-0">
+          <div
+            role="group"
+            aria-label="学科切换"
+            className="hidden sm:flex items-center gap-1 p-1 rounded-xl bg-white/90 border border-slate-200/80 ml-2 shrink-0"
+          >
             <button
               type="button"
+              aria-pressed={activeSubject === 'math'}
               onClick={() => onSelectSubject('math')}
               className={`min-h-[34px] px-2.5 rounded-lg text-xs font-extrabold flex items-center gap-1 transition cursor-pointer ${
                 activeSubject === 'math'
@@ -92,6 +98,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             </button>
             <button
               type="button"
+              aria-pressed={activeSubject === 'physics'}
               onClick={() => onSelectSubject('physics')}
               className={`min-h-[34px] px-2.5 rounded-lg text-xs font-extrabold flex items-center gap-1 transition cursor-pointer ${
                 activeSubject === 'physics'

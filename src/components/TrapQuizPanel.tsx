@@ -1,6 +1,7 @@
 import React from 'react';
 import { ShieldCheck, ShieldAlert, Eye, Sparkles, CheckCircle2 } from 'lucide-react';
 import type { TrapAttemptRecord, TrapQuestion } from '../types/sandbox';
+import { displayLetter, seededShuffle } from '../utils/shuffle';
 
 interface TrapQuizPanelProps {
   traps: TrapQuestion[];
@@ -40,6 +41,9 @@ export const TrapQuizPanel: React.FC<TrapQuizPanelProps> = ({
           const chosenOpt = record
             ? trap.options.find((o) => o.id === record.latestOptionId)
             : null;
+          // 打乱选项顺序：未破解时每作答一次重新洗牌，破解后顺序固定
+          const shuffleSeed = `${trap.id}:${record?.isNowSolved ? 'solved' : (record?.attemptCount ?? 0)}`;
+          const displayOptions = seededShuffle(trap.options, shuffleSeed);
 
           return (
             <div
@@ -55,7 +59,7 @@ export const TrapQuizPanel: React.FC<TrapQuizPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => onDemoQuestionOnCanvas(trap.demoParams!, trap.title)}
-                    className="min-h-[34px] px-2.5 rounded-lg bg-white hover:bg-sky-50 border border-slate-200 text-[11px] font-semibold text-sky-700 flex items-center gap-1 transition cursor-pointer"
+                    className="min-h-[34px] px-2.5 rounded-lg bg-white hover:bg-sky-50 border border-slate-200 text-xs font-semibold text-sky-700 flex items-center gap-1 transition cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     在画布摆出此题
@@ -66,8 +70,8 @@ export const TrapQuizPanel: React.FC<TrapQuizPanelProps> = ({
               <p className="text-sm font-bold text-slate-900 leading-relaxed">{trap.question}</p>
 
               {/* 选项列表（48px+ 平板友好大按钮） */}
-              <div className="space-y-2">
-                {trap.options.map((opt) => {
+              <div className="space-y-2" role="group" aria-label={`陷阱关卡${idx + 1}的选项`}>
+                {displayOptions.map((opt, optIdx) => {
                   const isCurrentSelected = record?.latestOptionId === opt.id;
                   let btnStyle =
                     'bg-white hover:bg-slate-50 border-slate-200 text-slate-800';
@@ -84,10 +88,11 @@ export const TrapQuizPanel: React.FC<TrapQuizPanelProps> = ({
                       key={opt.id}
                       type="button"
                       onClick={() => onSelectOption(trap, opt.id)}
+                      aria-pressed={isCurrentSelected}
                       className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border text-left text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 transition cursor-pointer ${btnStyle}`}
                     >
                       <span>
-                        <strong className="mr-1.5 font-mono">{opt.id}.</strong>
+                        <strong className="mr-1.5 font-mono">{displayLetter(optIdx)}.</strong>
                         {opt.label}
                       </span>
                       {isCurrentSelected && opt.isCorrect && (
@@ -104,6 +109,8 @@ export const TrapQuizPanel: React.FC<TrapQuizPanelProps> = ({
               {/* 根据孩子的答案实时展示针对性诊断解答 */}
               {chosenOpt && (
                 <div
+                  role="status"
+                  aria-live="polite"
                   className={`p-3.5 rounded-2xl border text-xs sm:text-sm space-y-2 ${
                     chosenOpt.isCorrect
                       ? 'bg-emerald-50 border-emerald-300 text-emerald-950'

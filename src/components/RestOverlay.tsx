@@ -56,20 +56,25 @@ export const RestOverlay: React.FC<RestOverlayProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-gradient-to-br from-[#E6F4EA] via-[#EDF7F2] to-[#E3F2FD] flex items-center justify-center p-4 sm:p-8 overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="rest-overlay-title"
+      className="fixed inset-0 z-50 bg-gradient-to-br from-[#E6F4EA] via-[#EDF7F2] to-[#E3F2FD] flex items-center justify-center p-4 sm:p-8 overflow-y-auto"
+    >
       <div className="max-w-2xl w-full bg-white/85 backdrop-blur-md border border-emerald-200/80 rounded-3xl shadow-2xl p-6 sm:p-9 text-center">
         {/* 呼吸律动护眼圆环 */}
         <div className="relative mx-auto w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center mb-5">
           <div className="absolute inset-0 rounded-full bg-emerald-200/60 animate-breathe" />
           <div className="relative w-22 h-22 sm:w-24 sm:h-24 rounded-full bg-emerald-600 text-white flex flex-col items-center justify-center shadow-md">
-            <span className="text-[11px] opacity-85">护眼休息</span>
+            <span className="text-xs opacity-85">护眼休息</span>
             <span className="font-mono font-bold text-xl sm:text-2xl tracking-tight">
               {formatted}
             </span>
           </div>
         </div>
 
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-emerald-950">
+        <h2 id="rest-overlay-title" className="text-2xl sm:text-3xl font-extrabold text-emerald-950">
           刚才探索得超专注！现在让眼睛放个假 🌿
         </h2>
         <p className="text-sm sm:text-base text-emerald-800/80 mt-2 max-w-lg mx-auto">
@@ -85,6 +90,7 @@ export const RestOverlay: React.FC<RestOverlayProps> = ({
               <button
                 key={act.id}
                 type="button"
+                aria-pressed={done}
                 onClick={() => toggleItem(act.id)}
                 className={`p-4 rounded-2xl border text-left transition-all cursor-pointer select-none flex flex-col justify-between min-h-[132px] ${
                   done
@@ -144,7 +150,7 @@ export const RestOverlay: React.FC<RestOverlayProps> = ({
               <button
                 type="button"
                 onClick={handleParentEmergencyUnlock}
-                className="min-h-[38px] px-3 rounded-lg text-[11px] text-slate-400 hover:text-slate-600 transition cursor-pointer"
+                className="min-h-[38px] px-3 rounded-lg text-xs text-slate-400 hover:text-slate-600 transition cursor-pointer"
               >
                 {parentUnlockTapCount === 0
                   ? '家长临时解锁（连点3次）'

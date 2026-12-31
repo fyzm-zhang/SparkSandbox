@@ -1,7 +1,11 @@
 import type { TopicModule } from '../../types/sandbox';
-import { createGeometryCutCanvas } from '../../engines/GeometryCutCanvas';
-import { createNumberBlockCanvas } from '../../engines/NumberBlockCanvas';
-import { createMeasureSimCanvas } from '../../engines/MeasureSimCanvas';
+import { lazyCanvas } from '../../utils/lazyCanvas';
+const createGeometryCutCanvas = (...args: Parameters<typeof import('../../engines/GeometryCutCanvas').createGeometryCutCanvas>) =>
+  lazyCanvas(() => import('../../engines/GeometryCutCanvas').then((m) => m.createGeometryCutCanvas(...args)));
+const createNumberBlockCanvas = (...args: Parameters<typeof import('../../engines/NumberBlockCanvas').createNumberBlockCanvas>) =>
+  lazyCanvas(() => import('../../engines/NumberBlockCanvas').then((m) => m.createNumberBlockCanvas(...args)));
+const createMeasureSimCanvas = (...args: Parameters<typeof import('../../engines/MeasureSimCanvas').createMeasureSimCanvas>) =>
+  lazyCanvas(() => import('../../engines/MeasureSimCanvas').then((m) => m.createMeasureSimCanvas(...args)));
 
 const PerimeterAreaCanvas = createGeometryCutCanvas('perimeter-vs-area');
 const FractionPizzaCanvas = createNumberBlockCanvas('fraction-pizza');
@@ -85,6 +89,13 @@ export const GRADES_3_TO_4_MODULES: TopicModule[] = [
             isCorrect: true,
             diagnosis: '太清醒啦！数字碰巧都是 16，但一个是绳子长，一个是方砖面，性质不同不能画等号！',
           },
+          {
+            id: 'C',
+            label: '错！面积是16平方厘米，单位更大，所以面积比周长大',
+            isCorrect: false,
+            trapTag: '周长面积硬比大小陷阱',
+            diagnosis: '看出了不能相等，却又掉进“比大小”的坑啦！周长和面积不是同一种量，既不能说相等，也不能比大小。在左侧画布看看：一个是围一圈的线，一个是铺满的面，根本没法放在一起比哦！',
+          },
         ],
         shieldTip: '周长（厘米）和面积（平方厘米）永远不能比大小、不能说相等！',
       },
@@ -106,6 +117,13 @@ export const GRADES_3_TO_4_MODULES: TopicModule[] = [
             label: '面积变小，但周长不变（仍是 26 厘米）',
             isCorrect: true,
             diagnosis: '平移法掌握得炉火纯青！面积减少 4 平方厘米，外圈篱笆总长依然是 (8+5)×2 = 26 厘米！',
+          },
+          {
+            id: 'C',
+            label: '面积变小，周长变大（多出了两条2厘米的边）',
+            isCorrect: false,
+            trapTag: '只加新边不减旧边陷阱',
+            diagnosis: '只看到凹进去多出的两条2厘米边，却忘了剪掉的角上原本也有两条2厘米边被拿走了，一进一出正好抵消。在左侧画布把凹进去的边往外平移，周长还是26厘米哦！',
           },
         ],
         shieldTip: '不规则台阶求周长，善用“平移补齐法”化归成大长方形！',
@@ -188,6 +206,13 @@ export const GRADES_3_TO_4_MODULES: TopicModule[] = [
             label: '错，没有说“平均”剪成 5 段',
             isCorrect: true,
             diagnosis: '火眼金睛！做分数判断题第一件事就是找有没有“平均”两个字，没它坚决打叉！',
+          },
+          {
+            id: 'C',
+            label: '错，剪成5段只剪了4刀，所以每段是1/4',
+            isCorrect: false,
+            trapTag: '刀数段数混淆陷阱',
+            diagnosis: '把剪的刀数和分成的段数搞混啦！就算平均剪，剪4刀得到5段，每段也是1/5，不是1/4。这句话真正的问题是没说“平均”，在左侧画布剪一剪，段长不一样就不是几分之一啦！',
           },
         ],
         shieldTip: '分数定义命根子：不见“平均”不打勾！',
@@ -435,6 +460,13 @@ export const GRADES_3_TO_4_MODULES: TopicModule[] = [
             isCorrect: true,
             diagnosis: '火眼金睛！连乘用乘法结合律先算 25×4=100 再乘 8；如果你把 32 拆成 30+2 才是用分配律 25×30+25×2=800，结果完全一致！',
           },
+          {
+            id: 'C',
+            label: '25 × (4 × 8) = 25 × 4 + 25 × 8 = 300',
+            isCorrect: false,
+            trapTag: '连乘误拆成加法陷阱',
+            diagnosis: '把乘法结合律当成乘法分配律啦！4×8是两个数相乘，不能拆成25×4加25×8。验算一下25×32=800，300差得远呢，连乘只要先把25和4凑成100再乘8就行！',
+          },
         ],
         shieldTip: '括号里面是加减，分配进门人人乘；括号里面是乘号，结合牵手只乘一次！',
       },
@@ -455,6 +487,13 @@ export const GRADES_3_TO_4_MODULES: TopicModule[] = [
             label: '78 × (99 + 1) = 78 × 100 = 7800',
             isCorrect: true,
             diagnosis: '满分破局！99 个 78 再加上 1 个 78，合起来正好是 100 个 78 = 7800！',
+          },
+          {
+            id: 'C',
+            label: '78 × (99 + 78) = 13806',
+            isCorrect: false,
+            trapTag: '把单独乘数塞进括号陷阱',
+            diagnosis: '把后面那个78整个塞进括号里啦！78×99+78是“99个78再加1个78”，括号里要写的是个数99+1，不是99+78哦。在左侧画布数一数，一共就是100个78！',
           },
         ],
         shieldTip: '看到单独加原数，马上给它补上“× 1”！',
@@ -568,6 +607,13 @@ export const GRADES_3_TO_4_MODULES: TopicModule[] = [
             isCorrect: true,
             diagnosis: '太棒了！不管是宇宙级大三角形还是芝麻小三角形，只要是平面三角形，内角和永远是 180°！',
           },
+          {
+            id: 'C',
+            label: '360°（剪开后多出两个90°直角）',
+            isCorrect: false,
+            trapTag: '把两个三角形内角和合算陷阱',
+            diagnosis: '多出来的两个直角分给了两个小三角形，每个只分到一个！360°是两个小三角形内角和加起来的总数。在左侧画布量一量其中一个小三角形，三个角加起来还是180°！',
+          },
         ],
         shieldTip: '只要名字叫三角形，不管怎么剪怎么拼，它的内角和永远是 180°！',
       },
@@ -650,6 +696,13 @@ export const GRADES_3_TO_4_MODULES: TopicModule[] = [
             isCorrect: true,
             diagnosis: '脑子超清醒！假设全是 2 轮车，算出来的就是 3 轮车的数量（6辆三轮车 + 4辆自行车 = 18+8 = 26轮）！',
           },
+          {
+            id: 'C',
+            label: '4辆三轮车（10 - 6 = 4）',
+            isCorrect: false,
+            trapTag: '多余一步求成另一种车陷阱',
+            diagnosis: '10-6=4算出来的是自行车的数量哦！假设全是自行车，多出的6个轮子是每辆三轮车各多贡献1个，所以6辆是三轮车，剩下4辆才是自行车。在左侧画布数轮子：6×3+4×2=26，正好对上！',
+          },
         ],
         shieldTip: '假设全是 A，第一步求出来的一定是 B！最后务必代回去验算总腿数！',
       },
@@ -670,6 +723,13 @@ export const GRADES_3_TO_4_MODULES: TopicModule[] = [
             label: '(100 - 72) ÷ (10 + 4) = 28 ÷ 14 = 2 题',
             isCorrect: true,
             diagnosis: '太厉害了！对 8 题 80 分，错 2 题倒扣 8 分，80 - 8 = 72 分，完美识破倒扣陷阱！',
+          },
+          {
+            id: 'C',
+            label: '(100 - 72) ÷ 10 = 2.8，约3题',
+            isCorrect: false,
+            trapTag: '漏算倒扣只算少得分陷阱',
+            diagnosis: '只算了答错少得的10分，忘了还要再倒扣4分！答错1题实际比答对少14分。验算一下：错3题是70-12=58分，不是72分哦！',
           },
         ],
         shieldTip: '鸡兔同笼变式之“倒扣分/打碎玻璃赔钱”：单题差额 = 得分 + 倒扣分！',
