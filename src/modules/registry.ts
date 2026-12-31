@@ -5,12 +5,12 @@ import { GRADES_5_TO_6_MODULES } from './elementary/grades5to6';
 import { GRADE_7_MODULES } from './junior/grade7';
 import { GRADE_8_MODULES } from './junior/grade8';
 import { GRADE_9_MODULES } from './junior/grade9';
+import { GRADE_8_PHYSICS_MODULES } from './physics/grade8Physics';
+import { GRADE_9_PHYSICS_MODULES } from './physics/grade9Physics';
 
-/**
- * 全局已上线可玩知识点模块注册表（V3.0 九年义务教育全满贯）
- * 小学 1～6 年级（20 节） + 初中 7～9 年级（14 节） = 共 34 个完整互动模块，100% 解锁可玩！
- */
-export const TOPIC_MODULES: TopicModule[] = [
+export type SubjectKey = 'math' | 'physics';
+
+export const MATH_MODULES: TopicModule[] = [
   ...GRADES_1_TO_2_MODULES,
   ...GRADES_3_TO_4_MODULES,
   ...GRADES_5_TO_6_MODULES,
@@ -19,7 +19,18 @@ export const TOPIC_MODULES: TopicModule[] = [
   ...GRADE_9_MODULES,
 ];
 
+export const PHYSICS_MODULES: TopicModule[] = [
+  ...GRADE_8_PHYSICS_MODULES,
+  ...GRADE_9_PHYSICS_MODULES,
+];
+
 /**
- * 1～9 年级核心单元已 100% 上线解锁，预告列表清空（保留接口方便未来扩充高中/奥赛拓展专题）
+ * 全局已上线可玩知识点模块注册表（数学34节 + 物理12节 = 共46个完整互动模块）
  */
+export const TOPIC_MODULES: TopicModule[] = [...MATH_MODULES, ...PHYSICS_MODULES];
+
+export function getModuleSubjectKey(mod: TopicModule): SubjectKey {
+  return mod.subject.includes('物理') ? 'physics' : 'math';
+}
+
 export const JUNIOR_HIGH_ROADMAP_PREVIEWS: RoadmapPreviewItem[] = [];

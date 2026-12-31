@@ -8,6 +8,8 @@ import {
   Lock,
   ShieldAlert,
   X,
+  Atom,
+  Calculator,
 } from 'lucide-react';
 import {
   GRADE_METAS,
@@ -16,9 +18,12 @@ import {
   type RoadmapPreviewItem,
   type TopicModule,
 } from '../types/sandbox';
+import { getModuleSubjectKey, type SubjectKey } from '../modules/registry';
 
 interface CurriculumSidebarProps {
   modules: TopicModule[];
+  activeSubject: SubjectKey;
+  onSelectSubject: (subj: SubjectKey) => void;
   roadmapPreviews: RoadmapPreviewItem[];
   activeModule: TopicModule;
   allProgress: AllLearningProgress;
@@ -30,6 +35,8 @@ interface CurriculumSidebarProps {
 
 export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
   modules,
+  activeSubject,
+  onSelectSubject,
   roadmapPreviews,
   activeModule,
   allProgress,
@@ -56,44 +63,87 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
     setExpandedGrades((prev) => ({ ...prev, [gid]: !prev[gid] }));
   };
 
-  // 统计已完整体验过至少 1 关或 1 题的模块数
-  const studiedCount = modules.filter((m) => {
+  const mathCount = modules.filter((m) => getModuleSubjectKey(m) === 'math').length;
+  const physicsCount = modules.filter((m) => getModuleSubjectKey(m) === 'physics').length;
+
+  const filteredModules = modules.filter((m) => getModuleSubjectKey(m) === activeSubject);
+
+  const studiedCount = filteredModules.filter((m) => {
     const p = allProgress[m.id];
     return p && (p.solvedQuestIds.length > 0 || Object.keys(p.trapAttempts).length > 0);
   }).length;
 
   const sidebarBody = (
     <div className="h-full flex flex-col bg-white border-r border-slate-200/90 w-76 sm:w-80 select-none">
-      {/* 顶部课程总览头 */}
-      <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-2">
-        <div>
-          <div className="flex items-center gap-1.5 font-extrabold text-sm text-slate-900">
-            <BookOpen className="w-4 h-4 text-sky-600" />
-            <span>1～9 年级数学课本导航</span>
+      {/* 顶部标题与双学科切换器 */}
+      <div className="p-3.5 border-b border-slate-100 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-1.5 font-extrabold text-sm text-slate-900">
+              <BookOpen className="w-4 h-4 text-sky-600" />
+              <span>中小学课本实验导航</span>
+            </div>
+            <p className="text-[11px] text-slate-500 mt-0.5">
+              {activeSubject === 'math' ? '1-9年级数学' : '8-9年级初中物理'}全 {filteredModules.length} 单元｜已探索 {studiedCount}/{filteredModules.length}
+            </p>
           </div>
-          <p className="text-[11px] text-slate-500 mt-0.5">
-            1-9 年级全 {modules.length} 单元已铺满｜已探索 {studiedCount}/{modules.length}
-          </p>
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            className="xl:hidden w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer"
+            aria-label="关闭目录"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={onCloseMobile}
-          className="xl:hidden w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer"
-          aria-label="关闭目录"
-        >
-          <X className="w-4 h-4" />
-        </button>
+
+        {/* 数学 / 物理 一键切换胶囊 */}
+        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100">
+          <button
+            type="button"
+            onClick={() => onSelectSubject('math')}
+            className={`min-h-[38px] rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+              activeSubject === 'math'
+                ? 'bg-white text-sky-700 shadow-2xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Calculator className="w-3.5 h-3.5" />
+            数学 ({mathCount})
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectSubject('physics')}
+            className={`min-h-[38px] rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+              activeSubject === 'physics'
+                ? 'bg-white text-indigo-700 shadow-2xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Atom className="w-3.5 h-3.5" />
+            物理 ({physicsCount})
+          </button>
+        </div>
       </div>
 
-      {/* 年级折叠目录树 */}
+      {/* 年级折叠目录树（自动只展示当前学科有课程的年级） */}
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
         {GRADE_METAS.map((gMeta) => {
-          const gradeModules = modules.filter((m) => m.gradeId === gMeta.id);
-          const gradePreviews = roadmapPreviews.filter((r) => r.gradeId === gMeta.id);
+          const gradeModules = filteredModules.filter((m) => m.gradeId === gMeta.id);
+          const gradePreviews =
+            activeSubject === 'math'
+              ? roadmapPreviews.filter((r) => r.gradeId === gMeta.id)
+              : [];
+          if (gradeModules.length === 0 && gradePreviews.length === 0) {
+            return null;
+          }
           const isOpen = expandedGrades[gMeta.id];
 
           return (
-            <div key={gMeta.id} className="rounded-2xl border border-slate-200/75 overflow-hidden bg-[#FAF9F5]">
+            <div
+              key={gMeta.id}
+              className="rounded-2xl border border-slate-200/75 overflow-hidden bg-[#FAF9F5]"
+            >
               <button
                 type="button"
                 onClick={() => toggleGrade(gMeta.id)}
@@ -104,12 +154,10 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
                     className="px-2 py-0.5 rounded-md text-[11px] font-extrabold text-white"
                     style={{ backgroundColor: gMeta.badgeColor }}
                   >
-                    {gMeta.stage}
+                    {activeSubject === 'physics' ? '物理' : gMeta.stage}
                   </span>
                   <span className="font-bold text-sm text-slate-800">{gMeta.label}</span>
-                  <span className="text-[11px] text-slate-400">
-                    ({gradeModules.length} 节可玩{gradePreviews.length > 0 ? ` + ${gradePreviews.length} 预告` : ''})
-                  </span>
+                  <span className="text-[11px] text-slate-400">({gradeModules.length}节可玩)</span>
                 </div>
                 {isOpen ? (
                   <ChevronDown className="w-4 h-4 text-slate-400" />
@@ -124,13 +172,16 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
                     const active = mod.id === activeModule.id;
                     const prog = allProgress[mod.id];
                     const questsDone =
-                      prog && prog.solvedQuestIds.length >= mod.quests.length && mod.quests.length > 0;
+                      prog &&
+                      prog.solvedQuestIds.length >= mod.quests.length &&
+                      mod.quests.length > 0;
                     const trapsDone =
                       prog &&
                       mod.traps.length > 0 &&
                       mod.traps.every((t) => prog.trapAttempts[t.id]?.isNowSolved);
                     const hadTrapMistake =
-                      prog && mod.traps.some((t) => prog.trapAttempts[t.id]?.fellIntoTrapOnFirstTry);
+                      prog &&
+                      mod.traps.some((t) => prog.trapAttempts[t.id]?.fellIntoTrapOnFirstTry);
 
                     return (
                       <button
@@ -142,14 +193,16 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
                         }}
                         className={`w-full p-2.5 rounded-xl text-left transition cursor-pointer flex items-start justify-between gap-2 ${
                           active
-                            ? 'bg-sky-600 text-white shadow-xs'
+                            ? activeSubject === 'physics'
+                              ? 'bg-indigo-600 text-white shadow-xs'
+                              : 'bg-sky-600 text-white shadow-xs'
                             : 'hover:bg-slate-100 text-slate-700'
                         }`}
                       >
                         <div className="min-w-0">
                           <div
                             className={`text-[10px] font-medium truncate ${
-                              active ? 'text-sky-100' : 'text-slate-400'
+                              active ? 'text-white/80' : 'text-slate-400'
                             }`}
                           >
                             {mod.chapter}
@@ -176,7 +229,6 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
                     );
                   })}
 
-                  {/* 初中待共建规划章节预告 */}
                   {gradePreviews.map((pre) => (
                     <button
                       key={pre.id}
@@ -202,7 +254,6 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
         })}
       </div>
 
-      {/* 初中预告详情小气泡 */}
       {previewToast && (
         <div className="mx-3 mb-2 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs space-y-1">
           <div className="flex items-center justify-between font-bold text-amber-950">
@@ -221,7 +272,6 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
         </div>
       )}
 
-      {/* 底部一键导出跨年级总温习报告 */}
       <div className="p-3 border-t border-slate-100 bg-[#FAF9F5]">
         <button
           type="button"
@@ -237,12 +287,10 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
 
   return (
     <>
-      {/* 大屏桌面端左侧常驻目录树 */}
       <aside className="hidden xl:block shrink-0 sticky top-[61px] h-[calc(100vh-61px)]">
         {sidebarBody}
       </aside>
 
-      {/* 平板与中小屏滑出抽屉目录 */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 xl:hidden flex">
           <div

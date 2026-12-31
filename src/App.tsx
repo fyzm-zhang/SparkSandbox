@@ -1,6 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Gamepad2, AlertTriangle, ShieldCheck, Award } from 'lucide-react';
-import { JUNIOR_HIGH_ROADMAP_PREVIEWS, TOPIC_MODULES } from './modules/registry';
+import {
+  JUNIOR_HIGH_ROADMAP_PREVIEWS,
+  MATH_MODULES,
+  PHYSICS_MODULES,
+  TOPIC_MODULES,
+  getModuleSubjectKey,
+  type SubjectKey,
+} from './modules/registry';
 import type {
   AllLearningProgress,
   PitfallItem,
@@ -52,6 +59,13 @@ export const App: React.FC = () => {
   const [activeModuleId, setActiveModuleId] = useState<string>(TOPIC_MODULES[0].id);
   const activeModule =
     TOPIC_MODULES.find((m) => m.id === activeModuleId) ?? TOPIC_MODULES[0];
+  const [activeSubject, setActiveSubject] = useState<SubjectKey>(() =>
+    getModuleSubjectKey(activeModule)
+  );
+  const [lastModuleBySubject, setLastModuleBySubject] = useState<Record<SubjectKey, string>>({
+    math: MATH_MODULES[0].id,
+    physics: PHYSICS_MODULES[0].id,
+  });
 
   const [allProgress, setAllProgress] = useState<AllLearningProgress>(() => loadAllProgress());
   const [learnerName, setLearnerName] = useState<string>(() => loadLearnerName());
@@ -117,13 +131,27 @@ export const App: React.FC = () => {
   const handleSelectModule = (id: string) => {
     const nextMod = TOPIC_MODULES.find((m) => m.id === id);
     if (!nextMod) return;
+    const subj = getModuleSubjectKey(nextMod);
     const nextFirstQuest = nextMod.quests[0]?.id ?? null;
+    setActiveSubject(subj);
+    setLastModuleBySubject((prev) => ({ ...prev, [subj]: id }));
     setActiveModuleId(id);
     setActiveQuestId(nextFirstQuest);
     setActiveTab('explore');
     setParams(getInitialParamsForModule(nextMod, nextFirstQuest));
     setLastChangedKey(null);
     setPresetNote(null);
+  };
+
+  // 切换学科大类（数学 <-> 物理）自动恢复或进入该学科首课
+  const handleSelectSubject = (subj: SubjectKey) => {
+    setActiveSubject(subj);
+    if (getModuleSubjectKey(activeModule) !== subj) {
+      const targetId =
+        lastModuleBySubject[subj] ??
+        (subj === 'physics' ? PHYSICS_MODULES[0].id : MATH_MODULES[0].id);
+      handleSelectModule(targetId);
+    }
   };
 
   // 切换探究小关卡或进入自由探索模式
@@ -345,6 +373,8 @@ export const App: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-[#F6F5F0] text-slate-800">
       <HeaderBar
         activeModule={activeModule}
+        activeSubject={activeSubject}
+        onSelectSubject={handleSelectSubject}
         totalModulesCount={TOPIC_MODULES.length}
         onOpenMobileCurriculum={() => setMobileSidebarOpen(true)}
         muted={muted}
@@ -359,9 +389,11 @@ export const App: React.FC = () => {
       />
 
       <div className="flex-1 flex max-w-[1440px] w-full mx-auto">
-        {/* 左侧：1～9 年级课本目录树（大屏常驻，平板与小屏抽屉滑出） */}
+        {/* 左侧：中小学多学科课本目录树 */}
         <CurriculumSidebar
           modules={TOPIC_MODULES}
+          activeSubject={activeSubject}
+          onSelectSubject={handleSelectSubject}
           roadmapPreviews={JUNIOR_HIGH_ROADMAP_PREVIEWS}
           activeModule={activeModule}
           allProgress={allProgress}
@@ -509,7 +541,7 @@ export const App: React.FC = () => {
       </div>
 
       <footer className="py-3 px-4 text-center text-xs text-slate-400 border-t border-slate-200/60">
-        悟理沙盒 SparkSandbox V3.0 · 小学1年级至初中9年级全34单元覆盖 + 四步防坑温习闭环（MIT License）
+        悟理沙盒 SparkSandbox V3.5 · 数学(1-9年级34单元) + 物理(8-9年级12单元)双科全覆盖（MIT License）
       </footer>
 
       {rhythmPhase === 'resting' && (
