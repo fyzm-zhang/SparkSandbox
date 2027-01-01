@@ -156,19 +156,19 @@ export const JuniorAlgebraCoordCanvas: React.FC<JuniorAlgebraCoordCanvasProps> =
     if (presetNote) return presetNote;
     switch (variant) {
       case 'abs-distance':
-        return '💡 |x - a| 的几何真身就是“数轴上点 x 到点 a 的距离”！把动点 P 拖进 A、B 中间试试，总距离直接锁死最小值！';
+        return '|x - a| 的几何真身就是“数轴上点 x 到点 a 的距离”！把动点 P 拖进 A、B 中间试试，总距离直接锁死最小值！';
       case 'linear-intersection':
-        return '💡 二元一次方程组的解不是凭空算的，它就是平面上两条一次函数直线的唯一公共交点！';
+        return '二元一次方程组的解不是凭空算的，它就是平面上两条一次函数直线的唯一公共交点！';
       case 'inequality-interval':
-        return '💡 拖动右端点 m 并切换“实心≤ / 空心<”：专门观察临界整数点处到底包不包含，彻底治好含参不等式压轴题丢分！';
+        return '拖动右端点 m 并切换“实心≤ / 空心<”：专门观察临界整数点处到底包不包含，彻底治好含参不等式压轴题丢分！';
       case 'complete-square-area':
-        return '💡 拉开拼图间距看清楚：(a+b)² 绝不等于 a²+b²！右上和左下那两块橙色长方形 2ab 谁也吃不掉！';
+        return '拉开拼图间距看清楚：(a+b)² 绝不等于 a²+b²！右上和左下那两块橙色长方形 2ab 谁也吃不掉！';
       case 'primary-function':
-        return '💡 k 管爬坡还是下坡（k>0 右上爬，k<0 右下溜），b 管直线撞在 y 轴正半轴还是负半轴！';
+        return 'k 管爬坡还是下坡（k>0 右上爬，k<0 右下溜），b 管直线撞在 y 轴正半轴还是负半轴！';
       case 'discriminant-roots':
-        return '💡 用韦达定理 x₁+x₂=-b/a 前必须先瞄一眼 Δ≥0！你看当 c>4 时抛物线悬在空中根本没根，硬算两根之和就是假答案！';
+        return '用韦达定理 x₁+x₂=-b/a 前必须先瞄一眼 Δ≥0！你看当 c>4 时抛物线悬在空中根本没根，硬算两根之和就是假答案！';
       case 'inverse-k-area':
-        return '💡 拖动横坐标 xp 让点 P 沿双曲线滑行：长方形忽扁忽瘦，但长×宽 = |x·y| 永远等于 |k|（三角形面积永远是 |k|/2）！';
+        return '拖动横坐标 xp 让点 P 沿双曲线滑行：长方形忽扁忽瘦，但长×宽 = |x·y| 永远等于 |k|（三角形面积永远是 |k|/2）！';
     }
   };
 
@@ -443,7 +443,7 @@ export const JuniorAlgebraCoordCanvas: React.FC<JuniorAlgebraCoordCanvasProps> =
               return (
                 <g key={idx}>
                   <circle cx={rp.sx} cy={rp.sy} r={8} fill="#E11D48" stroke="#FFF" strokeWidth={2} />
-                  <text x={rp.sx} y={rp.sy + 28} textAnchor="middle" fill="#E11D48" fontSize={12.5} fontWeight="bold">
+                  <text x={560} y={45 + idx * 20} textAnchor="middle" fill="#E11D48" fontSize={12.5} fontWeight="bold">
                     x={rx.toFixed(2)}
                   </text>
                 </g>

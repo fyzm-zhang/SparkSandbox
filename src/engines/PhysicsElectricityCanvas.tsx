@@ -83,13 +83,13 @@ export const PhysicsElectricityCanvas: React.FC<PhysicsElectricityCanvasProps> =
     if (presetNote) return presetNote;
     switch (variant) {
       case 'dynamic-rheostat-circuit':
-        return '💡 串联分压顺口溜：变阻器 R₂ 调大 → 总电阻变大 → 电流 I 变小 → 定值电阻分压 V₁=IR₁ 变小 → 变阻器自己抢到的电压 V₂=U-V₁ 反而变大！';
+        return '串联分压顺口溜：变阻器 R₂ 调大 → 总电阻变大 → 电流 I 变小 → 定值电阻分压 V₁=IR₁ 变小 → 变阻器自己抢到的电压 V₂=U-V₁ 反而变大！';
       case 'bulb-brightness-power':
-        return '💡 切换「并联 / 串联」开关见证奇迹：灯泡亮不亮绝不看铭牌额定功率，只看【实际电功率】！串联时电阻大的“3W暗灯”反而比“6W亮灯”更亮！';
+        return '切换「并联 / 串联」开关见证奇迹：灯泡亮不亮绝不看铭牌额定功率，只看【实际电功率】！串联时电阻大的“3W暗灯”反而比“6W亮灯”更亮！';
       case 'home-circuit-safety':
-        return '💡 中考故障神题：把「进户零线断路」打开并闭合开关，拿测电笔测【左零线孔】——电灯不亮，但零线通过灯丝连到了火线上，测电笔居然亮红灯！';
+        return '中考故障神题：把「进户零线断路」打开并闭合开关，拿测电笔测【左零线孔】——电灯不亮，但零线通过灯丝连到了火线上，测电笔居然亮红灯！';
       case 'electromagnet-motor-gen':
-        return '💡 一秒区分电动机与发电机原理图：别管磁铁长啥样，只找外电路【有没有电源电池】！有电源=电动机，没电源只有电流表=发电机！';
+        return '一秒区分电动机与发电机原理图：别管磁铁长啥样，只找外电路【有没有电源电池】！有电源=电动机，没电源只有电流表=发电机！';
     }
   };
 

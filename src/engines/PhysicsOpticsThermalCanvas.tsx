@@ -99,13 +99,13 @@ export const PhysicsOpticsThermalCanvas: React.FC<PhysicsOpticsThermalCanvasProp
     if (presetNote) return presetNote;
     switch (variant) {
       case 'refraction-laser':
-        return '💡 光学第一铁律：所有角都是光线和【竖直虚线法线】的夹角！斜射入水时折射光线向法线靠拢（空气里的角总是大角）！';
+        return '光学第一铁律：所有角都是光线和【竖直虚线法线】的夹角！斜射入水时折射光线向法线靠拢（空气里的角总是大角）！';
       case 'convex-lens-bench':
-        return '💡 拖动蜡烛靠近焦点看看“物近像远像变大”；再打开「黑纸遮挡上半透镜」开关，亲眼看像为什么不会少掉半截！';
+        return '拖动蜡烛靠近焦点看看“物近像远像变大”；再打开「黑纸遮挡上半透镜」开关，亲眼看像为什么不会少掉半截！';
       case 'phase-melting-heat':
-        return '💡 注意看 3~7 分钟和 11~15 分钟两段水平平台：酒精灯一直在烧（持续吸热），但晶体熔化和水沸腾时温度计纹丝不动！';
+        return '注意看 3~7 分钟和 11~15 分钟两段水平平台：酒精灯一直在烧（持续吸热），但晶体熔化和水沸腾时温度计纹丝不动！';
       case 'specific-heat-compare':
-        return '💡 相同的酒精灯加热相同时间 = 两杯液体吸收的热量 Q 一模一样！油温蹿得更高是因为油比热容小（“肚量小”易升温）！';
+        return '相同的酒精灯加热相同时间 = 两杯液体吸收的热量 Q 一模一样！油温蹿得更高是因为油比热容小（“肚量小”易升温）！';
     }
   };
 
@@ -166,9 +166,11 @@ export const PhysicsOpticsThermalCanvas: React.FC<PhysicsOpticsThermalCanvasProp
               strokeWidth={isTIR ? 4.5 : 2.8}
               strokeOpacity={isTIR ? 1 : 0.75}
             />
-            <text x={reflX} y={reflY + (fromWater ? 22 : -12)} textAnchor="middle" fill="#B45309" fontSize={12.5} fontWeight="bold">
-              反射光 ({inc}°)
-            </text>
+            {inc > 0 && (
+              <text x={reflX} y={reflY + (fromWater ? 22 : -12)} textAnchor="middle" fill="#B45309" fontSize={12.5} fontWeight="bold">
+                反射光 ({inc}°)
+              </text>
+            )}
 
             {/* 折射光线（翠绿） */}
             {!isTIR && (
@@ -389,7 +391,7 @@ export const PhysicsOpticsThermalCanvas: React.FC<PhysicsOpticsThermalCanvasProp
             {/* 右侧 T-t 图像 */}
             <line x1={270} y1={355} x2={675} y2={355} stroke="#334155" strokeWidth={2} />
             <line x1={270} y1={365} x2={270} y2={55} stroke="#334155" strokeWidth={2} />
-            <text x={655} y={378} fill="#334155" fontSize={12} fontWeight="bold">时间 t/min</text>
+            <text x={675} y={378} textAnchor="end" fill="#334155" fontSize={12} fontWeight="bold">时间 t/min</text>
             <text x={280} y={65} fill="#334155" fontSize={12} fontWeight="bold">温度 T/℃</text>
 
             {/* 0℃ 与 沸点水平虚线 */}
@@ -402,7 +404,7 @@ export const PhysicsOpticsThermalCanvas: React.FC<PhysicsOpticsThermalCanvasProp
             <path d={fullPath} fill="none" stroke="#CBD5E1" strokeWidth={3} />
             {/* 当前时间点亮点 */}
             <circle cx={tToX(t)} cy={tempToY(curTemp)} r={9} fill="#E11D48" stroke="#FFF" strokeWidth={2.5} />
-            <text x={tToX(t)} y={tempToY(curTemp) - 14} textAnchor="middle" fill="#BE123C" fontSize={13.5} fontWeight="bold">
+            <text x={490} y={35} textAnchor="middle" fill="#BE123C" fontSize={13.5} fontWeight="bold">
               ({t}min, {curTemp.toFixed(0)}℃)
             </text>
           </g>

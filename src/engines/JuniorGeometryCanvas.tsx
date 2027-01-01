@@ -79,17 +79,17 @@ export const JuniorGeometryCanvas: React.FC<JuniorGeometryCanvasProps> = ({
     if (presetNote) return presetNote;
     switch (variant) {
       case 'parallel-pigfoot':
-        return '💡 遇到平行线中间有“拐点”就作平行辅助线！把开关拉到 1：一条虚线把拐角劈成上下两个内错角，瞬间相加得答案！';
+        return '遇到平行线中间有“拐点”就作平行辅助线！把开关拉到 1：一条虚线把拐角劈成上下两个内错角，瞬间相加得答案！';
       case 'ssa-pendulum':
-        return '💡 来回拨动「钟摆切换」滑块：圆弧与底边有两个交点！满足同样“边边角(SSA)”居然能摆出大小完全不同的两个三角形，所以 SSA 绝不能证全等！';
+        return '来回拨动「钟摆切换」滑块：圆弧与底边有两个交点！满足同样“边边角(SSA)”居然能摆出大小完全不同的两个三角形，所以 SSA 绝不能证全等！';
       case 'general-drink-horse':
-        return '💡 先把「河岸镜像翻转」拉到 1 把点 B 翻到河对岸 B\'，再拖动饮马点 P 对准直线 AB\'——折线拉直的瞬间周长最短！';
+        return '先把「河岸镜像翻转」拉到 1 把点 B 翻到河对岸 B\'，再拖动饮马点 P 对准直线 AB\'——折线拉直的瞬间周长最短！';
       case 'pythagoras-quad':
-        return '💡 勾股定理直角边平方和等于斜边平方；但做题没给图时千万小心“较长边既可能是直角边，也可能是斜边”！';
+        return '勾股定理直角边平方和等于斜边平方；但做题没给图时千万小心“较长边既可能是直角边，也可能是斜边”！';
       case 'circle-inscribed':
-        return '💡 任意滑动圆周动点 C：只要弦 AB 不动，优弧上所有圆周角都等于圆心角的一半；而劣弧上的点 D 与它互补（一弦对两角）！';
+        return '任意滑动圆周动点 C：只要弦 AB 不动，优弧上所有圆周角都等于圆心角的一半；而劣弧上的点 D 与它互补（一弦对两角）！';
       case 'probability-bag-tree':
-        return '💡 切换「放回 / 不放回」看右侧格子表：不放回时对角线“同一颗球摸自己两次”全部打叉消失，分母直接少了一排！';
+        return '切换「放回 / 不放回」看右侧格子表：不放回时对角线“同一颗球摸自己两次”全部打叉消失，分母直接少了一排！';
     }
   };
 

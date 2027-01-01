@@ -28,6 +28,7 @@ import { TrapQuizPanel } from './components/TrapQuizPanel';
 import { LearningReportPanel } from './components/LearningReportPanel';
 import { RestOverlay } from './components/RestOverlay';
 import { soundEngine } from './utils/sound';
+import { getInitialParamsForModule } from './utils/moduleParams';
 import {
   loadAllProgress,
   loadLearnerName,
@@ -43,24 +44,15 @@ type LearningStepTab = 'explore' | 'pitfalls' | 'traps' | 'report';
 /** 从 URL 的 #模块id 读取当前课（刷新不丢位置、可分享单课链接） */
 function getModuleIdFromHash(): string | null {
   if (typeof window === 'undefined') return null;
-  const id = decodeURIComponent(window.location.hash.replace(/^#/, ''));
+  let id: string;
+  try {
+    id = decodeURIComponent(window.location.hash.replace(/^#/, ''));
+  } catch {
+    return null;
+  }
   return MODULE_CATALOG.some((m) => m.id === id) ? id : null;
 }
 
-function getInitialParamsForModule(
-  mod: TopicModule,
-  questId: string | null
-): Record<string, number> {
-  const quest = mod.quests.find((q) => q.id === questId);
-  if (quest) {
-    return { ...quest.initialParams };
-  }
-  const defaults: Record<string, number> = {};
-  mod.params.forEach((p) => {
-    defaults[p.key] = p.defaultValue;
-  });
-  return defaults;
-}
 
 export const App: React.FC = () => {
   const [activeModuleId, setActiveModuleId] = useState<string>(
@@ -101,13 +93,10 @@ export const App: React.FC = () => {
     let cancelled = false;
     loadModuleById(activeCatalogMeta.id).then((mod) => {
       if (cancelled || !mod) return;
-      setLoadedModule((prev) => {
-        if (prev?.id === mod.id) return prev;
-        const firstQ = mod.quests[0]?.id ?? null;
-        setActiveQuestId(firstQ);
-        setParams(getInitialParamsForModule(mod, firstQ));
-        return mod;
-      });
+      setLoadedModule(mod);
+      const firstQ = mod.quests[0]?.id ?? null;
+      setActiveQuestId(firstQ);
+      setParams(getInitialParamsForModule(mod, firstQ));
     });
     return () => {
       cancelled = true;
@@ -235,7 +224,7 @@ export const App: React.FC = () => {
     if (questId !== null && activeModule) {
       const targetQuest = activeModule.quests.find((q) => q.id === questId);
       if (targetQuest && !solvedIds.includes(questId)) {
-        setParams({ ...targetQuest.initialParams });
+        setParams(getInitialParamsForModule(activeModule, questId));
       }
     }
   };
@@ -245,30 +234,28 @@ export const App: React.FC = () => {
     (key: string, value: number) => {
       setPresetNote(null);
       setLastChangedKey(key);
-      setParams((prev) => {
-        const next = { ...prev, [key]: value };
-        if (
-          activeQuest &&
-          !solvedIds.includes(activeQuest.id) &&
-          activeQuest.checkSuccess(next)
-        ) {
-          updateModuleProgress(activeCatalogMeta.id, (prog) => ({
-            ...prog,
-            solvedQuestIds: prog.solvedQuestIds.includes(activeQuest.id)
-              ? prog.solvedQuestIds
-              : [...prog.solvedQuestIds, activeQuest.id],
-          }));
-          soundEngine.playSuccessChime();
-        }
-        return next;
-      });
+      const next = { ...params, [key]: value };
+      setParams(next);
+      if (
+        activeQuest &&
+        !solvedIds.includes(activeQuest.id) &&
+        activeQuest.checkSuccess(next)
+      ) {
+        updateModuleProgress(activeCatalogMeta.id, (prog) => ({
+          ...prog,
+          solvedQuestIds: prog.solvedQuestIds.includes(activeQuest.id)
+            ? prog.solvedQuestIds
+            : [...prog.solvedQuestIds, activeQuest.id],
+        }));
+        soundEngine.playSuccessChime();
+      }
     },
-    [activeQuest, solvedIds, activeCatalogMeta.id, updateModuleProgress]
+    [params, activeQuest, solvedIds, activeCatalogMeta.id, updateModuleProgress]
   );
 
   const handleApplyPreset = (preset: PresetItem) => {
     setActiveQuestId(null);
-    setParams({ ...preset.values });
+    if (activeModule) setParams({ ...getInitialParamsForModule(activeModule, null), ...preset.values });
     setLastChangedKey(null);
     setPresetNote(preset.note);
   };
@@ -290,7 +277,7 @@ export const App: React.FC = () => {
     }));
     setPresetNote(null);
     setLastChangedKey(null);
-    setParams({ ...activeQuest.initialParams });
+    if (activeModule) setParams(getInitialParamsForModule(activeModule, activeQuest.id));
   };
 
   // 易错点阅读与画布投射
@@ -306,7 +293,7 @@ export const App: React.FC = () => {
   const handleProjectPitfallToCanvas = (pitfall: PitfallItem) => {
     if (!pitfall.demoParams) return;
     setActiveQuestId(null);
-    setParams({ ...pitfall.demoParams });
+    if (activeModule) setParams({ ...getInitialParamsForModule(activeModule, null), ...pitfall.demoParams });
     setPresetNote(pitfall.demoNote ?? `📖 正在演示易错实例：${pitfall.title}`);
     soundEngine.playLaunchPop();
   };
@@ -357,7 +344,7 @@ export const App: React.FC = () => {
 
   const handleDemoTrapOnCanvas = (demoParams: Record<string, number>, title: string) => {
     setActiveQuestId(null);
-    setParams({ ...demoParams });
+    if (activeModule) setParams({ ...getInitialParamsForModule(activeModule, null), ...demoParams });
     setPresetNote(`🔎 已在画布摆出【${title}】情境，观察图像找找线索吧！`);
     soundEngine.playLaunchPop();
   };

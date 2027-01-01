@@ -77,13 +77,13 @@ export const PhysicsMechanicsCanvas: React.FC<PhysicsMechanicsCanvasProps> = ({
     if (presetNote) return presetNote;
     switch (variant) {
       case 'friction-block':
-        return '💡 区分两阶段：没拉动时是【静摩擦力 = 拉力】；一旦拉动滑起来，哪怕拉力加到 12N 狂飙，【滑动摩擦力只看压力和粗糙度，一牛顿都不增加】！';
+        return '区分两阶段：没拉动时是【静摩擦力 = 拉力】；一旦拉动滑起来，哪怕拉力加到 12N 狂飙，【滑动摩擦力只看压力和粗糙度，一牛顿都不增加】！';
       case 'liquid-pressure-vessel':
-        return '💡 看下面三个胖瘦迥异的杯子：水量重轻完全不同，但只要液面深度 h 一样，杯底受到的液体压强 p=ρgh 和压力 F=pS 完全相等！';
+        return '看下面三个胖瘦迥异的杯子：水量重轻完全不同，但只要液面深度 h 一样，杯底受到的液体压强 p=ρgh 和压力 F=pS 完全相等！';
       case 'buoyancy-tank':
-        return '💡 把下探深度从 10cm（刚好淹没头顶）继续往深水 20cm 拉：V排不再变大，浮力和弹簧秤读数纹丝不动——水深不会让浸没的物体浮力变大！';
+        return '把下探深度从 10cm（刚好淹没头顶）继续往深水 20cm 拉：V排不再变大，浮力和弹簧秤读数纹丝不动——水深不会让浸没的物体浮力变大！';
       case 'lever-force-arm':
-        return '💡 把测力计倾斜角从 90° 调到 30° 试试：作用点位置没变，但从支点 O 到力作用线的【红色垂直力臂】缩水了一半，拉力直接翻倍！';
+        return '把测力计倾斜角从 90° 调到 30° 试试：作用点位置没变，但从支点 O 到力作用线的【红色垂直力臂】缩水了一半，拉力直接翻倍！';
     }
   };
 
@@ -306,9 +306,9 @@ export const PhysicsMechanicsCanvas: React.FC<PhysicsMechanicsCanvasProps> = ({
       case 'lever-force-arm': {
         const dRight = params.dRight ?? 4;
         const angleDeg = Math.round(params.angleDeg ?? 90);
-        const ox = 340;
+        const ox = 330;
         const oy = 185;
-        const gridPx = 48; // 每格 48px
+        const gridPx = 42; // 每格 42px
         const leftX = ox - 4 * gridPx;
         const rightX = ox + dRight * gridPx;
         const rad = (angleDeg * Math.PI) / 180;
@@ -351,10 +351,10 @@ export const PhysicsMechanicsCanvas: React.FC<PhysicsMechanicsCanvasProps> = ({
 
             {/* 右侧斜拉弹簧测力计作用线（无限延长虚线 + 实际拉力箭头） */}
             <line
-              x1={rightX - dirX * 190}
-              y1={oy - dirY * 190}
-              x2={rightX + dirX * 190}
-              y2={oy + dirY * 190}
+              x1={rightX - dirX * 135}
+              y1={oy - dirY * 135}
+              x2={rightX + dirX * 135}
+              y2={oy + dirY * 135}
               stroke="#94A3B8"
               strokeWidth={1.8}
               strokeDasharray="5 4"
@@ -368,22 +368,15 @@ export const PhysicsMechanicsCanvas: React.FC<PhysicsMechanicsCanvasProps> = ({
               strokeWidth={5.5}
             />
             <circle cx={rightX} cy={oy} r={6} fill="#059669" />
-            <text
-              x={Math.min(640, rightX + dirX * 115)}
-              y={oy + dirY * 135 + 24}
-              textAnchor="middle"
-              fill="#047857"
-              fontSize={16}
-              fontWeight="bold"
-            >
-              弹簧秤 F₁ = {fPull.toFixed(1)} N (夹角{angleDeg}°)
-            </text>
-
-            {/* 从支点 O 到力作用线的红色真实垂直力臂 L1！ */}
+            {/* 从支点到力作用线的垂线 */}
             <line x1={ox} y1={oy} x2={footX} y2={footY} stroke="#E11D48" strokeWidth={4.5} />
             <circle cx={footX} cy={footY} r={5} fill="#E11D48" />
-            <text x={(ox + footX) / 2 + 10} y={(oy + footY) / 2 - 12} fill="#E11D48" fontSize={14.5} fontWeight="bold">
+            {/* 将说明放在图下方，避免与刻度和力作用线重叠 */}
+            <text x={360} y={365} textAnchor="middle" fill="#E11D48" fontSize={16} fontWeight="bold">
               真实垂直力臂 L₁ = {realArmGrids.toFixed(2)}格
+            </text>
+            <text x={360} y={395} textAnchor="middle" fill="#047857" fontSize={16} fontWeight="bold">
+              弹簧秤 F₁ = {fPull.toFixed(1)} N (夹角{angleDeg}°)
             </text>
           </g>
         );

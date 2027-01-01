@@ -228,7 +228,7 @@ export const QuadraticCanvas: React.FC<TopicCanvasProps> = ({
     if (lastChangedKey === 'k') {
       return `观察上下高度 k = ${k > 0 ? '+' : ''}${k.toFixed(1)}：顶点高度稳稳停在 y = ${k}，就像坐电梯上下升降！`;
     }
-    return '💡 试试直接按住画布上的圆球拖动最高点，或者滑动右侧滑块，看看曲线怎么变化！';
+    return '试试直接按住画布上的圆球拖动最高点，或者滑动右侧滑块，看看曲线怎么变化！';
   };
 
   const originSvg = mathToSvg(0, 0);
@@ -640,14 +640,6 @@ export const QuadraticCanvas: React.FC<TopicCanvasProps> = ({
             })()}
           </g>
 
-          {/* 对称轴文字标签 */}
-          <g transform={`translate(${Math.min(SVG_W - 95, Math.max(65, vertexSvg.sx))}, ${PAD.top + 18})`}>
-            <rect x={-46} y={-13} width={92} height={22} rx={6} fill="#FEF3C7" stroke="#F59E0B" />
-            <text x={0} y={2} textAnchor="middle" fill="#B45309" fontSize={12.5} fontWeight="bold">
-              对称轴 x = {h}
-            </text>
-          </g>
-
           {/* 可直接用手指/鼠标按住拖拽的抛物线顶点圆球 (h, k) */}
           <g
             transform={`translate(${vertexSvg.sx}, ${vertexSvg.sy})`}
@@ -667,30 +659,15 @@ export const QuadraticCanvas: React.FC<TopicCanvasProps> = ({
               stroke="#FFFFFF"
               strokeWidth={3}
             />
-            {/* 顶点实时坐标气泡 */}
-            <g transform={`translate(0, ${a >= 0 ? 28 : -20})`}>
-              <rect
-                x={-58}
-                y={-13}
-                width={116}
-                height={24}
-                rx={8}
-                fill="#0F172A"
-                fillOpacity={0.88}
-              />
-              <text
-                x={0}
-                y={3}
-                textAnchor="middle"
-                fill="#F8FAFC"
-                fontSize={12.5}
-                fontWeight="bold"
-              >
-                {Math.abs(a) < 0.05 ? '直线高度' : a < 0 ? '最高点' : '最低点'} ({h}, {k})
-              </text>
-            </g>
+
           </g>
         </svg>
+      </div>
+      <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm font-semibold">
+        <span className="text-amber-700">对称轴 x = {h}</span>
+        <span className="text-emerald-700">
+          {Math.abs(a) < 0.05 ? '直线高度' : a < 0 ? '最高点' : '最低点'} ({h}, {k})
+        </span>
       </div>
     </div>
   );
