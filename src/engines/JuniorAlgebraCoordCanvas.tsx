@@ -61,7 +61,7 @@ export const JuniorAlgebraCoordCanvas: React.FC<JuniorAlgebraCoordCanvasProps> =
         {[-5, -4, -3, -2, -1, 1, 2, 3, 4, 5].map((tx) => {
           const p = mapCoord(tx, 0);
           return (
-            <text key={`tx-${tx}`} x={p.sx} y={o.sy + 18} textAnchor="middle" fill="#64748B" fontSize={11}>
+            <text key={`tx-${tx}`} x={p.sx} y={o.sy + 18} textAnchor="middle" fill="#64748B" fontSize={12}>
               {tx}
             </text>
           );
@@ -69,7 +69,7 @@ export const JuniorAlgebraCoordCanvas: React.FC<JuniorAlgebraCoordCanvasProps> =
         {[-4, -3, -2, -1, 1, 2, 3, 4].map((ty) => {
           const p = mapCoord(0, ty);
           return (
-            <text key={`ty-${ty}`} x={o.sx - 8} y={p.sy + 4} textAnchor="end" fill="#64748B" fontSize={11}>
+            <text key={`ty-${ty}`} x={o.sx - 8} y={p.sy + 4} textAnchor="end" fill="#64748B" fontSize={12}>
               {ty}
             </text>
           );

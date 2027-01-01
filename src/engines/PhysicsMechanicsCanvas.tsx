@@ -267,7 +267,7 @@ export const PhysicsMechanicsCanvas: React.FC<PhysicsMechanicsCanvasProps> = ({
 
             {/* 顶部弹簧测力计 */}
             <rect x={332} y={22} width={56} height={74} rx={10} fill="#0F172A" />
-            <text x={360} y={48} textAnchor="middle" fill="#94A3B8" fontSize={11}>弹簧秤</text>
+            <text x={360} y={48} textAnchor="middle" fill="#94A3B8" fontSize={12}>弹簧秤</text>
             <text x={360} y={78} textAnchor="middle" fill="#FACC15" fontSize={20} fontFamily="monospace" fontWeight="bold">
               {springRead}N
             </text>
@@ -333,7 +333,7 @@ export const PhysicsMechanicsCanvas: React.FC<PhysicsMechanicsCanvasProps> = ({
             {[-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6].map((gIdx) => (
               <g key={gIdx}>
                 <line x1={ox + gIdx * gridPx} y1={oy - 7} x2={ox + gIdx * gridPx} y2={oy + 7} stroke="#F8FAFC" strokeWidth={2.5} />
-                <text x={ox + gIdx * gridPx} y={oy - 14} textAnchor="middle" fill="#64748B" fontSize={11} fontWeight="bold">
+                <text x={ox + gIdx * gridPx} y={oy - 14} textAnchor="middle" fill="#64748B" fontSize={12} fontWeight="bold">
                   {Math.abs(gIdx)}
                 </text>
               </g>

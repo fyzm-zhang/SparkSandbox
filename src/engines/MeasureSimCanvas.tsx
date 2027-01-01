@@ -398,7 +398,7 @@ export const MeasureSimCanvas: React.FC<MeasureSimCanvasProps> = ({
                   <text x={42} y={40} textAnchor="middle" fontSize={28}>
                     {isRabbit ? '🐰' : '🐥'}
                   </text>
-                  <text x={42} y={64} textAnchor="middle" fill="#475569" fontSize={11} fontWeight="bold">
+                  <text x={42} y={64} textAnchor="middle" fill="#475569" fontSize={12} fontWeight="bold">
                     {groundLegs === 0 ? '坐下啦!' : `接地 ${groundLegs} 腿`}
                   </text>
                   {/* 接地腿竖棍可视化 */}

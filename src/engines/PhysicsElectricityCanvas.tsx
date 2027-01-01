@@ -120,7 +120,7 @@ export const PhysicsElectricityCanvas: React.FC<PhysicsElectricityCanvasProps> =
             {/* 左侧电流表 A */}
             <circle cx={115} cy={232} r={26} fill="#EFF6FF" stroke="#0284C7" strokeWidth={3} />
             <text x={115} y={230} textAnchor="middle" fill="#0284C7" fontSize={14} fontWeight="bold">A</text>
-            <text x={115} y={247} textAnchor="middle" fill="#0369A1" fontSize={11} fontWeight="bold">
+            <text x={115} y={247} textAnchor="middle" fill="#0369A1" fontSize={12} fontWeight="bold">
               {cur.toFixed(2)}A
             </text>
 

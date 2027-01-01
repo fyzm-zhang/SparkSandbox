@@ -398,7 +398,7 @@ export const JuniorGeometryCanvas: React.FC<JuniorGeometryCanvasProps> = ({
             {balls.map((b, idx) => (
               <g key={idx} transform={`translate(${88 + (idx % 3) * 48}, ${175 + Math.floor(idx / 3) * 56})`}>
                 <circle r={18} fill={b.isRed ? '#E11D48' : '#0284C7'} />
-                <text x={0} y={4} textAnchor="middle" fill="#FFF" fontSize={11} fontWeight="bold">
+                <text x={0} y={4} textAnchor="middle" fill="#FFF" fontSize={12} fontWeight="bold">
                   {b.label}
                 </text>
               </g>
@@ -434,7 +434,7 @@ export const JuniorGeometryCanvas: React.FC<JuniorGeometryCanvasProps> = ({
                       y={y + (cell - 4) / 2 + 4}
                       textAnchor="middle"
                       fill={disabled ? '#94A3B8' : bothRed ? '#BE123C' : '#0369A1'}
-                      fontSize={11}
+                      fontSize={12}
                       fontWeight="bold"
                     >
                       {disabled ? '×不可重摸' : `${rowB.label[0]}${colB.label[0]}`}
