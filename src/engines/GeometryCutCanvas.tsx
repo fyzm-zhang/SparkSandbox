@@ -78,15 +78,15 @@ export const GeometryCutCanvas: React.FC<GeometryCutCanvasProps> = ({
     if (presetNote) return presetNote;
     switch (variant) {
       case 'perimeter-vs-area':
-        return '💡 在右上角挖去一块小正方形后，试试把「平移凹边复原」拉到 1：凹进去的两条短边往外一推，篱笆总长一毫米都没少！';
+        return '在右上角挖去一块小正方形后，试试把「平移凹边复原」拉到 1：凹进去的两条短边往外一推，篱笆总长一毫米都没少！';
       case 'triangle-sticks':
-        return '💡 只有任意两根短木棒加起来比最长木棒更长，拱起的桥顶才能合拢；刚好相等也只会平躺在底边上哦！';
+        return '只有任意两根短木棒加起来比最长木棒更长，拱起的桥顶才能合拢；刚好相等也只会平躺在底边上哦！';
       case 'polygon-cut-double':
-        return '💡 把「复制旋转拼合」滑块拉到 1：两个一模一样的三角形/梯形刚好拼成一个大平行四边形，所以求单个面积一定要除以 2！';
+        return '把「复制旋转拼合」滑块拉到 1：两个一模一样的三角形/梯形刚好拼成一个大平行四边形，所以求单个面积一定要除以 2！';
       case 'circle-unroll-slice':
-        return '💡 把扇形切分份数从 4 拉到 32：份数越多，上下咬合拼成的图形越像“宽为 πr、高为 r”的标准长方形！';
+        return '把扇形切分份数从 4 拉到 32：份数越多，上下咬合拼成的图形越像“宽为 πr、高为 r”的标准长方形！';
       case 'cylinder-cone-water':
-        return '💡 记住前提“等底等高”：拿左边的圆锥杯往圆柱缸里倒水，不多不少刚好 3 满杯装平缸口，所以圆锥体积要乘 1/3！';
+        return '记住前提“等底等高”：拿左边的圆锥杯往圆柱缸里倒水，不多不少刚好 3 满杯装平缸口，所以圆锥体积要乘 1/3！';
     }
   };
 

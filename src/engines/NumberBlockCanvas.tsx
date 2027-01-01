@@ -99,19 +99,19 @@ export const NumberBlockCanvas: React.FC<NumberBlockCanvasProps> = ({
     if (presetNote) return presetNote;
     switch (variant) {
       case 'make-ten':
-        return '💡 凑十法真谛：看到 8 想 2，看到 7 想 3，先把左边的 10 格盒塞满封箱，一眼就能报出得数！';
+        return '凑十法真谛：看到 8 想 2，看到 7 想 3，先把左边的 10 格盒塞满封箱，一眼就能报出得数！';
       case 'place-value':
-        return '💡 竖式为什么个位对个位、十位对十位？因为单块只能和单块合，满 10 颗单块才能换 1 根十连条！';
+        return '竖式为什么个位对个位、十位对十位？因为单块只能和单块合，满 10 颗单块才能换 1 根十连条！';
       case 'array-remainder':
-        return '💡 观察右侧余数盘：只要余下的草莓够装一盘，就会自动再装一盘，所以余数永远比除数小！';
+        return '观察右侧余数盘：只要余下的草莓够装一盘，就会自动再装一盘，所以余数永远比除数小！';
       case 'fraction-pizza':
-        return '💡 拖动分母滑块看一看：同一个披萨切的分母越大，每一块反而越窄越小！';
+        return '拖动分母滑块看一看：同一个披萨切的分母越大，每一块反而越窄越小！';
       case 'decimal-zoom':
-        return '💡 小数点不是装饰品，它往右跳 1 位，色块面积就猛涨到原来的 10 倍！';
+        return '小数点不是装饰品，它往右跳 1 位，色块面积就猛涨到原来的 10 倍！';
       case 'distributive-area':
-        return '💡 拉动“合拼菜地”滑块：不管两块菜地合在一起算总长，还是分开算再相加，总方格数一格不少！';
+        return '拉动“合拼菜地”滑块：不管两块菜地合在一起算总长，还是分开算再相加，总方格数一格不少！';
       case 'lcm-fraction-grid':
-        return '💡 异分母分数块大小不同不能直接相加；把横切与竖切透明胶片叠在一起，就自动切出了大小一致的公共细格（通分）！';
+        return '异分母分数块大小不同不能直接相加；把横切与竖切透明胶片叠在一起，就自动切出了大小一致的公共细格（通分）！';
     }
   };
 

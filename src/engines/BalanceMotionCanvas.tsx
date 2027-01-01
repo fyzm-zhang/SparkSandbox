@@ -60,11 +60,11 @@ export const BalanceMotionCanvas: React.FC<BalanceMotionCanvasProps> = ({
     if (presetNote) return presetNote;
     switch (variant) {
       case 'equation-balance':
-        return '💡 方程就像天平：左边拿走几克砝码，右边也必须拿走同样几克，天平才不会歪——这就是课本“移项变号”的真正原因！';
+        return '方程就像天平：左边拿走几克砝码，右边也必须拿走同样几克，天平才不会歪——这就是课本“移项变号”的真正原因！';
       case 'tree-planting':
-        return '💡 别死背加1还是减1！先用总长除以间距算出“有几段间隔”，再看头尾两个端点到底插不插树苗，一眼就数清！';
+        return '别死背加1还是减1！先用总长除以间距算出“有几段间隔”，再看头尾两个端点到底插不插树苗，一眼就数清！';
       case 'train-encounter':
-        return '💡 拖动时间 t 慢动作观察：从“车头刚上桥”到“车尾刚离桥”，车头不仅走完了整座桥，还多走了一个自己的车身长！';
+        return '拖动时间 t 慢动作观察：从“车头刚上桥”到“车尾刚离桥”，车头不仅走完了整座桥，还多走了一个自己的车身长！';
     }
   };
 
@@ -93,17 +93,17 @@ export const BalanceMotionCanvas: React.FC<BalanceMotionCanvasProps> = ({
               {/* 左托盘 */}
               <rect x={85} y={230} width={135} height={12} rx={5} fill="#0284C7" />
               {Array.from({ length: Math.round(boxCount) }, (_, i) => (
-                <g key={i} transform={`translate(${98 + i * 56}, 174)`}>
-                  <rect width={48} height={54} rx={10} fill="#0284C7" stroke="#FFF" strokeWidth={2} />
-                  <text x={24} y={34} textAnchor="middle" fill="#FFF" fontSize={22} fontWeight="bold" fontStyle="italic">
+                <g key={i} transform={`translate(${90 + i * 44}, 174)`}>
+                  <rect width={42} height={54} rx={10} fill="#0284C7" stroke="#FFF" strokeWidth={2} />
+                  <text x={21} y={34} textAnchor="middle" fill="#FFF" fontSize={22} fontWeight="bold" fontStyle="italic">
                     x
                   </text>
                 </g>
               ))}
               {leftRemG > 0 && (
-                <g transform="translate(155, 192)">
-                  <rect width={48} height={38} rx={6} fill="#F59E0B" />
-                  <text x={24} y={24} textAnchor="middle" fill="#FFF" fontSize={13} fontWeight="bold">
+                <g transform="translate(179, 192)">
+                  <rect width={40} height={38} rx={6} fill="#F59E0B" />
+                  <text x={20} y={24} textAnchor="middle" fill="#FFF" fontSize={13} fontWeight="bold">
                     {leftRemG}g
                   </text>
                 </g>
