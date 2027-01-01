@@ -169,13 +169,15 @@ export const PhysicsElectricityCanvas: React.FC<PhysicsElectricityCanvasProps> =
               <circle r={glowR} fill="#FACC15" fillOpacity={Math.min(0.65, 0.12 + pReal * 0.1)} />
               <circle r={34} fill="#FEF9C3" stroke="#CA8A04" strokeWidth={3} />
               <path d="M -12 18 L -6 -6 L 0 6 L 6 -6 L 12 18" fill="none" stroke="#EA580C" strokeWidth={2.5} />
-              <text x={0} y={58} textAnchor="middle" fill="#0F172A" fontSize={15} fontWeight="bold">
+              {/* 浅色衬底：避开光晕，并保证深色背景下也看得清 */}
+              <rect x={-120} y={80} width={240} height={74} rx={10} fill="#FFFFFF" />
+              <text x={0} y={100} textAnchor="middle" fill="#0F172A" fontSize={15} fontWeight="bold">
                 {title}
               </text>
-              <text x={0} y={78} textAnchor="middle" fill="#64748B" fontSize={12.5} fontWeight="bold">
+              <text x={0} y={120} textAnchor="middle" fill="#475569" fontSize={12.5} fontWeight="bold">
                 铭牌：{spec}
               </text>
-              <text x={0} y={102} textAnchor="middle" fill="#E11D48" fontSize={15.5} fontWeight="bold">
+              <text x={0} y={143} textAnchor="middle" fill="#E11D48" fontSize={15.5} fontWeight="bold">
                 实际功率 P实 = {pReal.toFixed(2)} W
               </text>
             </g>
