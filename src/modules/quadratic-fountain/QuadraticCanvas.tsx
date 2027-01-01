@@ -250,7 +250,7 @@ export const QuadraticCanvas: React.FC<TopicCanvasProps> = ({
           className="min-h-[42px] px-3.5 py-1.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-2.5 transition cursor-pointer shadow-xs"
           title="点击切换【顶点式】与【一般式】对照观察"
         >
-          <span className="text-[11px] px-2 py-0.5 rounded-md bg-sky-500/25 text-sky-300 font-semibold">
+          <span className="text-[12px] px-2 py-0.5 rounded-md bg-sky-500/25 text-sky-300 font-semibold">
             {formulaMode === 'vertex' ? '顶点式（点我切一般式）' : '一般式（点我切顶点式）'}
           </span>
           <span className="font-mono font-bold text-sm sm:text-base tracking-wide text-amber-300">
@@ -643,7 +643,7 @@ export const QuadraticCanvas: React.FC<TopicCanvasProps> = ({
           {/* 对称轴文字标签 */}
           <g transform={`translate(${Math.min(SVG_W - 95, Math.max(65, vertexSvg.sx))}, ${PAD.top + 18})`}>
             <rect x={-46} y={-13} width={92} height={22} rx={6} fill="#FEF3C7" stroke="#F59E0B" />
-            <text x={0} y={2} textAnchor="middle" fill="#B45309" fontSize={11.5} fontWeight="bold">
+            <text x={0} y={2} textAnchor="middle" fill="#B45309" fontSize={12.5} fontWeight="bold">
               对称轴 x = {h}
             </text>
           </g>
@@ -683,7 +683,7 @@ export const QuadraticCanvas: React.FC<TopicCanvasProps> = ({
                 y={3}
                 textAnchor="middle"
                 fill="#F8FAFC"
-                fontSize={11.5}
+                fontSize={12.5}
                 fontWeight="bold"
               >
                 {Math.abs(a) < 0.05 ? '直线高度' : a < 0 ? '最高点' : '最低点'} ({h}, {k})
