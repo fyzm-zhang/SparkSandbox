@@ -1,8 +1,9 @@
 import type { GradeId, RoadmapPreviewItem, TopicModule } from '../types/sandbox';
+import { GEOGRAPHY_CATALOG } from './geography/catalog';
 import { CHEMISTRY_CATALOG } from './chemistry/catalog';
 import { BIOLOGY_CATALOG } from './biology/catalog';
 
-export type SubjectKey = 'math' | 'physics' | 'biology' | 'chemistry';
+export type SubjectKey = 'math' | 'physics' | 'biology' | 'chemistry' | 'geography';
 
 /**
  * 轻量级课程目录索引条目（首屏仅加载目录元数据，具体年级的题库与关卡按需懒加载）
@@ -67,9 +68,11 @@ export const MODULE_CATALOG: ModuleCatalogItem[] = [
   { id: "phy9-electromagnetism", gradeId: 'G9', subject: "初中物理", grade: "九年级", chapter: "第二十章 · 电与磁（电磁铁、电动机与发电机）", title: "电与磁三巨头 · 电磁铁、电动机与发电机辨析台", questCount: 1, trapIds: ["phy9-em-tr1"] },
   ...BIOLOGY_CATALOG,
   ...CHEMISTRY_CATALOG,
+  ...GEOGRAPHY_CATALOG,
 ];
 
 export function getModuleSubjectKey(mod: { subject: string }): SubjectKey {
+  if (mod.subject.includes('地理')) return 'geography';
   if (mod.subject.includes('化学')) return 'chemistry';
   return mod.subject.includes('生物') ? 'biology' : mod.subject.includes('物理') ? 'physics' : 'math';
 }
@@ -89,6 +92,10 @@ export const CHEMISTRY_MODULE_CATALOG: ModuleCatalogItem[] = MODULE_CATALOG.filt
   (m) => getModuleSubjectKey(m) === 'chemistry'
 );
 
+export const GEOGRAPHY_MODULE_CATALOG: ModuleCatalogItem[] = MODULE_CATALOG.filter(
+  (m) => getModuleSubjectKey(m) === 'geography'
+);
+
 export const JUNIOR_HIGH_ROADMAP_PREVIEWS: RoadmapPreviewItem[] = [];
 
 type PackKey =
@@ -101,12 +108,14 @@ type PackKey =
   | 'phy-g8'
   | 'phy-g9'
   | 'biology'
-  | 'chemistry';
+  | 'chemistry'
+  | 'geography';
 
 const packCache = new Map<PackKey, Promise<TopicModule[]>>();
 const moduleSyncCache = new Map<string, TopicModule>();
 
 function resolvePackKey(item: ModuleCatalogItem): PackKey {
+  if (getModuleSubjectKey(item) === 'geography') return 'geography';
   if (getModuleSubjectKey(item) === 'chemistry') return 'chemistry';
   if (getModuleSubjectKey(item) === 'biology') return 'biology';
   if (getModuleSubjectKey(item) === 'physics') {
@@ -161,6 +170,9 @@ function loadPack(key: PackKey): Promise<TopicModule[]> {
     case 'phy-g9':
       loader = import('./physics/grade9Physics').then((m) => m.GRADE_9_PHYSICS_MODULES);
       break;
+    case 'geography':
+      loader = import('./geography/topics').then((m) => m.GEOGRAPHY_MODULES);
+      break;
     case 'chemistry':
       loader = import('./chemistry/topics').then((m) => m.CHEMISTRY_MODULES);
       break;
@@ -196,9 +208,10 @@ export async function loadAllModules(): Promise<{
   physics: TopicModule[];
   biology: TopicModule[];
   chemistry: TopicModule[];
+  geography: TopicModule[];
   all: TopicModule[];
 }> {
-  const [g12, g34, g56, g7, g8, g9, p8, p9, biology, chemistry] = await Promise.all([
+  const [g12, g34, g56, g7, g8, g9, p8, p9, biology, chemistry, geography] = await Promise.all([
     loadPack('math-g1-2'),
     loadPack('math-g3-4'),
     loadPack('math-g5-6'),
@@ -209,8 +222,9 @@ export async function loadAllModules(): Promise<{
     loadPack('phy-g9'),
     loadPack('biology'),
     loadPack('chemistry'),
+    loadPack('geography'),
   ]);
   const math = [...g12, ...g34, ...g56, ...g7, ...g8, ...g9];
   const physics = [...p8, ...p9];
-  return { math, physics, biology, chemistry, all: [...math, ...physics, ...biology, ...chemistry] };
+  return { math, physics, biology, chemistry, geography, all: [...math, ...physics, ...biology, ...chemistry, ...geography] };
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Volume2, VolumeX, Menu, Calculator, Atom, Leaf, FlaskConical } from 'lucide-react';
+import { Sparkles, Volume2, VolumeX, Menu, Calculator, Atom, Leaf, FlaskConical, Globe } from 'lucide-react';
 import type { RhythmConfig } from '../types/sandbox';
 import type { SubjectKey } from '../modules/registry';
 import { StudyRhythmTimer } from './StudyRhythmTimer';
@@ -81,7 +81,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
           <div
             role="group"
             aria-label="学科切换"
-            className="hidden sm:flex items-center gap-1 p-1 rounded-xl bg-white/90 border border-slate-200/80 ml-2 shrink-0"
+            className="hidden lg:flex items-center gap-1 p-1 rounded-xl bg-white/90 border border-slate-200/80 ml-2 shrink-0"
           >
             <button
               type="button"
@@ -116,6 +116,10 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             <button type="button" aria-pressed={activeSubject === 'chemistry'} onClick={() => onSelectSubject('chemistry')}
               className={`min-h-[34px] px-2.5 rounded-lg text-xs font-extrabold flex items-center gap-1 transition cursor-pointer ${activeSubject === 'chemistry' ? 'bg-violet-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
               <FlaskConical className="w-3.5 h-3.5" /> 化学
+            </button>
+            <button type="button" aria-pressed={activeSubject === 'geography'} onClick={() => onSelectSubject('geography')}
+              className={`min-h-[34px] px-2.5 rounded-lg text-xs font-extrabold flex items-center gap-1 transition cursor-pointer ${activeSubject === 'geography' ? 'bg-teal-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
+              <Globe className="w-3.5 h-3.5" /> 地理
             </button>
           </div>
         </div>
