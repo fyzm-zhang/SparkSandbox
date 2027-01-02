@@ -109,3 +109,14 @@ a:focus-visible {
 @keyframes experiment-flow {
   to { stroke-dashoffset: -46; }
 }
+
+@keyframes chem-particle-motion {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(calc(12px * var(--chem-direction, 1)), 8px); }
+}
+.chem-particle {
+  animation: chem-particle-motion 2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chem-particle { animation: none; }
+}

@@ -102,6 +102,7 @@ function collectObstacles(svg: SVGSVGElement, view: Box): Obstacle[] {
 }
 
 function isEmbeddedOrScale(text: SVGTextElement): boolean {
+  if (text.closest('[data-diagram-fixed]')) return true;
   const content = text.textContent?.trim() ?? '';
   const fill = (inheritedAttribute(text, 'fill') ?? '').toLowerCase().replace(/\s/g, '');
   // 块内白字和坐标刻度需要保持与图形的对应位置。
