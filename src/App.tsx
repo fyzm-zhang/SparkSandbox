@@ -4,6 +4,7 @@ import {
   JUNIOR_HIGH_ROADMAP_PREVIEWS,
   MATH_CATALOG,
   BIOLOGY_MODULE_CATALOG,
+  CHEMISTRY_MODULE_CATALOG,
   MODULE_CATALOG,
   PHYSICS_CATALOG,
   getCachedModule,
@@ -78,7 +79,7 @@ export const App: React.FC = () => {
     getModuleSubjectKey(activeCatalogMeta)
   );
   const [edition, setEdition] = useState<EditionId>(loadPreferredEdition);
-  const displayEdition = activeSubject === 'biology' ? 'general' : edition;
+  const displayEdition = (activeSubject === 'biology' || activeSubject === 'chemistry') ? 'general' : edition;
   const [editionData, setEditionData] = useState<{
     id: SpecificEdition; placements: EditionPlacements;
   } | null>(null);
@@ -115,6 +116,7 @@ export const App: React.FC = () => {
     math: MATH_CATALOG[0].id,
     physics: PHYSICS_CATALOG[0].id,
     biology: BIOLOGY_MODULE_CATALOG[0].id,
+    chemistry: CHEMISTRY_MODULE_CATALOG[0].id,
   });
 
   const [allProgress, setAllProgress] = useState<AllLearningProgress>(() => loadAllProgress());
@@ -258,7 +260,7 @@ export const App: React.FC = () => {
     if (getModuleSubjectKey(activeCatalogMeta) !== subj) {
       const targetId =
         lastModuleBySubject[subj] ??
-        (subj === 'biology' ? BIOLOGY_MODULE_CATALOG[0].id : subj === 'physics' ? PHYSICS_CATALOG[0].id : MATH_CATALOG[0].id);
+        (subj === 'chemistry' ? CHEMISTRY_MODULE_CATALOG[0].id : subj === 'biology' ? BIOLOGY_MODULE_CATALOG[0].id : subj === 'physics' ? PHYSICS_CATALOG[0].id : MATH_CATALOG[0].id);
       handleSelectModule(targetId);
     }
   };
@@ -579,7 +581,7 @@ export const App: React.FC = () => {
                 </> : editionLoading ? '目录加载中…' : '本专题的章节对应关系尚待核对，仍可使用通用实验。'}
               </p>
             )}
-            {activeSubject !== 'biology' && <TextbookComparison key={activeCatalogMeta.id} moduleId={activeCatalogMeta.id} />}
+            {activeSubject !== 'biology' && activeSubject !== 'chemistry' && <TextbookComparison key={activeCatalogMeta.id} moduleId={activeCatalogMeta.id} />}
           </div>
 
           {!activeModule || !CanvasComponent ? (
@@ -734,7 +736,7 @@ export const App: React.FC = () => {
       </div>
 
       <footer className="py-3 px-4 text-center text-xs text-slate-400 border-t border-slate-200/60">
-        悟理沙盒 SparkSandbox · 数学、物理、生物互动专题（MIT License）
+        悟理沙盒 SparkSandbox · 数学、物理、生物、化学互动专题（MIT License）
       </footer>
 
       {rhythmPhase === 'resting' && (

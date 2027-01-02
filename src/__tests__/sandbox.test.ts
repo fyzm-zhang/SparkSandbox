@@ -14,6 +14,7 @@ import type { ParamControl, TopicModule } from '../types/sandbox';
 let MATH_MODULES: TopicModule[] = [];
 let PHYSICS_MODULES: TopicModule[] = [];
 let BIOLOGY_MODULES: TopicModule[] = [];
+let CHEMISTRY_MODULES: TopicModule[] = [];
 let TOPIC_MODULES: TopicModule[] = [];
 
 beforeAll(async () => {
@@ -21,6 +22,7 @@ beforeAll(async () => {
   MATH_MODULES = loaded.math;
   PHYSICS_MODULES = loaded.physics;
   BIOLOGY_MODULES = loaded.biology;
+  CHEMISTRY_MODULES = loaded.chemistry;
   TOPIC_MODULES = loaded.all;
 });
 
@@ -98,12 +100,13 @@ function canSolveWithinBounds(
 }
 
 describe('SparkSandbox 课程模块与参数范围完整性测试', () => {
-  it('注册表包含数学、物理和生物模块，所有模块 ID 唯一且与首屏目录索引严格一致', () => {
+  it('注册表包含数学、物理、生物和化学模块，所有模块 ID 唯一且与首屏目录索引严格一致', () => {
     expect(MATH_MODULES.length).toBe(34);
     expect(PHYSICS_MODULES.length).toBe(12);
     expect(BIOLOGY_MODULES.length).toBe(12);
-    expect(TOPIC_MODULES.length).toBe(58);
-    expect(MODULE_CATALOG.length).toBe(58);
+    expect(CHEMISTRY_MODULES.length).toBe(12);
+    expect(TOPIC_MODULES.length).toBe(70);
+    expect(MODULE_CATALOG.length).toBe(70);
 
     const ids = TOPIC_MODULES.map((m) => m.id);
     expect(new Set(ids).size).toBe(TOPIC_MODULES.length);
