@@ -24,7 +24,7 @@ export const MODULE_CATALOG: ModuleCatalogItem[] = [
   { id: "g2-broken-ruler", gradeId: 'G2', subject: "小学数学", grade: "二年级", chapter: "上册 · 长度单位与测量", title: "断尺量长度 · 刻度差测量实验室", questCount: 1, trapIds: ["g2-br-tr1"] },
   { id: "g2-angles-shapes", gradeId: 'G2', subject: "小学数学", grade: "二年级", chapter: "上册 · 角的初步认识", title: "角的大小之谜 · 放大镜防骗实验室", questCount: 1, trapIds: ["g2-ag-tr1"] },
   { id: "g3-perimeter-area", gradeId: 'G3', subject: "小学数学", grade: "三年级", chapter: "上/下册 · 周长与面积综合辨析", title: "周长与面积大辨析 · 剪角平移实验室", questCount: 1, trapIds: ["g3-pa-tr1", "g3-pa-tr2"] },
-  { id: "g3-fraction-intro", gradeId: 'G3', subject: "小学数学", grade: "三年级", chapter: "上册 · 分数的初步认识", title: "分数切披萨 · 分子分母比大小", questCount: 1, trapIds: ["g3-fp-tr1"] },
+  { id: "g3-fraction-intro", gradeId: 'G3', subject: "小学数学", grade: "三年级", chapter: "上册 · 分数的初步认识", title: "分数切披萨 · 分子分母比大小", questCount: 3, trapIds: ["g3-fp-tr1", "g3-fp-tr2", "g3-fp-tr3"] },
   { id: "g3-venn-overlap", gradeId: 'G3', subject: "小学数学", grade: "三年级", chapter: "上册 · 数学广角——集合", title: "集合重叠问题 · 双呼啦圈点名台", questCount: 1, trapIds: ["g3-vn-tr1"] },
   { id: "g4-decimal-shift", gradeId: 'G4', subject: "小学数学", grade: "四年级", chapter: "下册 · 小数的意义和性质", title: "小数点移动规律 · 十进制缩放显微镜", questCount: 1, trapIds: ["g4-dc-tr1"] },
   { id: "g4-distributive-law", gradeId: 'G4', subject: "小学数学", grade: "四年级", chapter: "下册 · 运算律（乘法分配律）", title: "乘法分配律 · 两块菜地合拼沙盒", questCount: 1, trapIds: ["g4-dl-tr1", "g4-dl-tr2"] },
@@ -38,7 +38,7 @@ export const MODULE_CATALOG: ModuleCatalogItem[] = [
   { id: "g6-cylinder-cone", gradeId: 'G6', subject: "小学数学", grade: "六年级", chapter: "下册 · 圆柱与圆锥", title: "圆柱与圆锥 · 等底等高 1:3 倒水实验室", questCount: 1, trapIds: ["g6-cc-tr1", "g6-cc-tr2"] },
   { id: "g6-motion-problems", gradeId: 'G6', subject: "小学数学", grade: "六年级", chapter: "综合专题 · 行程问题（火车过桥与相遇追及）", title: "火车过桥慢动作 · 动态时间轴实验室", questCount: 1, trapIds: ["g6-mp-tr1"] },
   { id: "g7-numberline-abs", gradeId: 'G7', subject: "初中数学", grade: "七年级", chapter: "上册 · 有理数与绝对值几何最值", title: "数轴动点与绝对值距离和 |x-a|+|x-b|", questCount: 1, trapIds: ["g7-abs-tr1", "g7-abs-tr2"] },
-  { id: "g7-linear-system", gradeId: 'G7', subject: "初中数学", grade: "七年级", chapter: "上/下册 · 一元一次方程与二元一次方程组", title: "二元一次方程组 · 直线交点与消元台", questCount: 1, trapIds: ["g7-ls-tr1"] },
+  { id: "g7-linear-system", gradeId: 'G7', subject: "初中数学", grade: "七年级", chapter: "上/下册 · 一元一次方程与二元一次方程组", title: "二元一次方程组 · 直线交点与消元台", questCount: 3, trapIds: ["g7-ls-tr1", "g7-ls-tr2", "g7-ls-tr3"] },
   { id: "g7-parallel-angles", gradeId: 'G7', subject: "初中数学", grade: "七年级", chapter: "下册 · 相交线与平行线", title: "平行线拐点“猪蹄模型” · 辅助线发射台", questCount: 1, trapIds: ["g7-pa-tr1"] },
   { id: "g7-inequality-range", gradeId: 'G7', subject: "初中数学", grade: "七年级", chapter: "下册 · 一元一次不等式组含参压轴", title: "含参不等式组 · 空心与实心临界滑块", questCount: 1, trapIds: ["g7-iq-tr1", "g7-iq-tr2"] },
   { id: "g8-congruent-ssa", gradeId: 'G8', subject: "初中数学", grade: "八年级", chapter: "上册 · 全等三角形判定", title: "全等三角形判定 · SSA 钟摆致命反例台", questCount: 1, trapIds: ["g8-ssa-tr1"] },
@@ -47,7 +47,7 @@ export const MODULE_CATALOG: ModuleCatalogItem[] = [
   { id: "g8-pythagoras-quad", gradeId: 'G8', subject: "初中数学", grade: "八年级", chapter: "下册 · 勾股定理与特殊四边形", title: "勾股定理正方形面积与分类讨论台", questCount: 1, trapIds: ["g8-py-tr1", "g8-py-tr2"] },
   { id: "g8-primary-function", gradeId: 'G8', subject: "初中数学", grade: "八年级", chapter: "下册 · 一次函数图像与性质", title: "一次函数 y = kx + b · 象限与零点导航仪", questCount: 1, trapIds: ["g8-pf-tr1"] },
   { id: "g9-quadratic-eq", gradeId: 'G9', subject: "初中数学", grade: "九年级", chapter: "上册 · 一元二次方程判别式与韦达定理", title: "根的判别式 Δ 与韦达定理 · 零点升降台", questCount: 1, trapIds: ["g9-qe-tr1", "g9-qe-tr2"] },
-  { id: "quadratic-fountain", gradeId: 'G9', subject: "初中数学", grade: "九年级", chapter: "上册 · 二次函数的图像和性质", title: "二次函数 · 彩虹喷泉实验室", questCount: 3, trapIds: ["qf-tr1", "qf-tr2"] },
+  { id: "quadratic-fountain", gradeId: 'G9', subject: "初中数学", grade: "九年级", chapter: "上册 · 二次函数的图像和性质", title: "二次函数 · 彩虹喷泉实验室", questCount: 3, trapIds: ["qf-tr1", "qf-tr2", "qf-tr3"] },
   { id: "g9-circle-inscribed", gradeId: 'G9', subject: "初中数学", grade: "九年级", chapter: "上册 · 圆周角定理与隐圆模型", title: "圆周角与“一弦对两角” · 隐圆探照灯", questCount: 1, trapIds: ["g9-ci-tr1"] },
   { id: "g9-inverse-similar", gradeId: 'G9', subject: "初中数学", grade: "九年级", chapter: "下册 · 反比例函数与相似三角形", title: "反比例函数 |k| 面积守恒 · 变形矩形台", questCount: 1, trapIds: ["g9-ik-tr1", "g9-ik-tr2"] },
   { id: "g9-probability-tree", gradeId: 'G9', subject: "初中数学", grade: "九年级", chapter: "上册 · 概率初步（列表法与树状图）", title: "放回 vs 不放回摸球 · 等可能列表矩阵", questCount: 1, trapIds: ["g9-pr-tr1"] },
@@ -57,7 +57,7 @@ export const MODULE_CATALOG: ModuleCatalogItem[] = [
   { id: "phy8-friction-inertia", gradeId: 'G8', subject: "初中物理", grade: "八年级", chapter: "八下 · 运动和力（二力平衡与摩擦力）", title: "二力平衡与静/滑动摩擦力 · 拉木块实验台", questCount: 1, trapIds: ["phy8-fr-tr1", "phy8-fr-tr2"] },
   { id: "phy8-liquid-pressure", gradeId: 'G8', subject: "初中物理", grade: "八年级", chapter: "八下 · 固体压强与液体压强", title: "液体压强帕斯卡桶 · 三种异形杯对比台", questCount: 1, trapIds: ["phy8-lp-tr1"] },
   { id: "phy8-buoyancy-archimedes", gradeId: 'G8', subject: "初中物理", grade: "八年级", chapter: "八下 · 浮力与阿基米德原理", title: "阿基米德浮力与潜深真相 · 弹簧秤浸水台", questCount: 1, trapIds: ["phy8-by-tr1"] },
-  { id: "phy8-lever-pulley", gradeId: 'G8', subject: "初中物理", grade: "八年级", chapter: "八下 · 杠杆力臂与简单机械效率", title: "杠杆平衡与斜拉力臂 · 弹簧秤倾斜实验台", questCount: 1, trapIds: ["phy8-lv-tr1"] },
+  { id: "phy8-lever-pulley", gradeId: 'G8', subject: "初中物理", grade: "八年级", chapter: "八下 · 杠杆力臂与简单机械效率", title: "杠杆平衡与斜拉力臂 · 弹簧秤倾斜实验台", questCount: 3, trapIds: ["phy8-lv-tr1", "phy8-lv-tr2", "phy8-lv-tr3"] },
   { id: "phy9-heat-engine", gradeId: 'G9', subject: "初中物理", grade: "九年级", chapter: "第十三、十四章 · 内能、比热容与热机", title: "比热容吸热比赛 · 水与油双烧杯加热台", questCount: 1, trapIds: ["phy9-sh-tr1", "phy9-sh-tr2"] },
   { id: "phy9-ohm-circuit", gradeId: 'G9', subject: "初中物理", grade: "九年级", chapter: "第十七章 · 欧姆定律与动态电路", title: "欧姆定律与滑动变阻器 · 动态分压电路台", questCount: 1, trapIds: ["phy9-oc-tr1"] },
   { id: "phy9-electric-power", gradeId: 'G9', subject: "初中物理", grade: "九年级", chapter: "第十八章 · 电功率与焦耳定律", title: "灯泡明暗大反转 · 串联3W比6W更亮实验室", questCount: 1, trapIds: ["phy9-bp-tr1", "phy9-bp-tr2"] },
@@ -147,7 +147,8 @@ function loadPack(key: PackKey): Promise<TopicModule[]> {
       break;
   }
 
-  const tracked = loader.then((mods) => {
+  const tracked = Promise.all([loader, import('./corePractice')]).then(([loaded, { addCorePractice }]) => {
+    const mods = loaded.map(addCorePractice);
     mods.forEach((mod) => moduleSyncCache.set(mod.id, mod));
     return mods;
   });
