@@ -12,6 +12,7 @@ import {
   Calculator,
   Leaf,
   FlaskConical,
+  Globe,
 } from 'lucide-react';
 import {
   GRADE_METAS,
@@ -88,6 +89,8 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
 
   const chemistryCount = modules.filter((m) => getModuleSubjectKey(m) === 'chemistry').length;
 
+  const geographyCount = modules.filter((m) => getModuleSubjectKey(m) === 'geography').length;
+
   const subjectModules = modules.filter((m) => getModuleSubjectKey(m) === activeSubject);
   const filteredModules = edition === 'general' ? subjectModules : subjectModules.flatMap((m) => {
     const placement = placements?.[m.id];
@@ -115,7 +118,7 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
               <span>中小学课本实验导航</span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              {activeSubject === 'math' ? '1-9年级数学' : activeSubject === 'physics' ? '8-9年级初中物理' : activeSubject === 'biology' ? '初中生物' : '初中化学'}精选 {subjectModules.length} 单元｜已探索 {studiedCount}/{subjectModules.length}
+              {activeSubject === 'math' ? '1-9年级数学' : activeSubject === 'physics' ? '8-9年级初中物理' : activeSubject === 'biology' ? '初中生物' : activeSubject === 'chemistry' ? '初中化学' : '初中地理'}精选 {subjectModules.length} 单元｜已探索 {studiedCount}/{subjectModules.length}
             </p>
           </div>
           <button
@@ -164,8 +167,12 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
             className={`min-h-[38px] rounded-lg text-xs font-extrabold flex items-center justify-center gap-1 transition cursor-pointer ${activeSubject === 'chemistry' ? 'bg-white text-violet-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}>
             <FlaskConical className="w-3.5 h-3.5" /> 化学 ({chemistryCount})
           </button>
+          <button type="button" aria-pressed={activeSubject === 'geography'} onClick={() => onSelectSubject('geography')}
+            className={`col-span-2 min-h-[38px] rounded-lg text-xs font-extrabold flex items-center justify-center gap-1 transition cursor-pointer ${activeSubject === 'geography' ? 'bg-white text-teal-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}>
+            <Globe className="w-3.5 h-3.5" /> 地理 ({geographyCount})
+          </button>
         </div>
-        {(activeSubject === 'biology' || activeSubject === 'chemistry') ? <p className="text-xs text-slate-500">按专题建议年级浏览，教材册次待核对。</p> : <div className="space-y-1">
+        {(activeSubject === 'biology' || activeSubject === 'chemistry' || activeSubject === 'geography') ? <p className="text-xs text-slate-500">按专题建议年级浏览，教材册次待核对。</p> : <div className="space-y-1">
           <label htmlFor="textbook-edition" className="block text-xs font-bold text-slate-700">选择教材版本</label>
           <select id="textbook-edition" value={edition} onChange={(e) => onSelectEdition(e.target.value as EditionId)}
             className="w-full min-h-[42px] rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800">
@@ -208,7 +215,7 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
                     className="px-2 py-0.5 rounded-md text-xs font-extrabold text-white"
                     style={{ backgroundColor: gMeta.badgeColor }}
                   >
-                    {activeSubject === 'physics' ? '物理' : activeSubject === 'biology' ? '生物' : activeSubject === 'chemistry' ? '化学' : gMeta.stage}
+                    {activeSubject === 'physics' ? '物理' : activeSubject === 'biology' ? '生物' : activeSubject === 'chemistry' ? '化学' : activeSubject === 'geography' ? '地理' : gMeta.stage}
                   </span>
                   <span className="font-bold text-sm text-slate-800">{gMeta.label}</span>
                   <span className="text-xs text-slate-400">({gradeModules.length}节可玩)</span>
@@ -250,7 +257,7 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
                           active
                             ? activeSubject === 'physics'
                               ? 'bg-indigo-600 text-white shadow-xs'
-                              : activeSubject === 'chemistry' ? 'bg-violet-600 text-white shadow-xs' : 'bg-sky-600 text-white shadow-xs'
+                              : activeSubject === 'chemistry' ? 'bg-violet-600 text-white shadow-xs' : activeSubject === 'geography' ? 'bg-teal-600 text-white shadow-xs' : 'bg-sky-600 text-white shadow-xs'
                             : 'hover:bg-slate-100 text-slate-700'
                         }`}
                       >
