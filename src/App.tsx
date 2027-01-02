@@ -102,12 +102,16 @@ export const App: React.FC = () => {
     ? editionData.placements : null;
   const editionLoading = displayEdition !== 'general' && !placements && !editionError;
   const activePlacement = placements?.[activeCatalogMeta.id];
+  const isSuggestedOnlySubject =
+    activeSubject === 'biology' || activeSubject === 'chemistry' || activeSubject === 'geography';
   const displayMeta = activePlacement ? {
     ...activeCatalogMeta,
     grade: GRADE_METAS.find((g) => g.id === getPlacementGrade(activePlacement))?.label ?? activeCatalogMeta.grade,
     chapter: (activePlacement[1] === '全' ? '全一册' : activePlacement[1] + '册') + ' · ' + activePlacement[2],
-  } : displayEdition === 'general' ? activeCatalogMeta : {
-    ...activeCatalogMeta, grade: '专题建议：' + activeCatalogMeta.grade, chapter: '本版章节待核对',
+  } : displayEdition === 'general' && !isSuggestedOnlySubject ? activeCatalogMeta : {
+    ...activeCatalogMeta,
+    grade: '专题建议：' + activeCatalogMeta.grade,
+    chapter: displayEdition === 'general' ? activeCatalogMeta.chapter : '本版章节待核对',
   };
   const handleSelectEdition = (id: EditionId) => {
     setEdition(id);
@@ -566,9 +570,9 @@ export const App: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-sky-700 mb-1">
               <span>{activeCatalogMeta.subject}</span>
               <span>•</span>
-              <span>{activePlacement ? displayMeta.grade : '专题建议：' + activeCatalogMeta.grade}</span>
+              <span>{displayMeta.grade}</span>
               <span>•</span>
-              <span>{activePlacement ? displayMeta.chapter : displayEdition === 'general' ? activeCatalogMeta.chapter : '本版章节待核对'}</span>
+              <span>{displayMeta.chapter}</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
               {activeCatalogMeta.title}

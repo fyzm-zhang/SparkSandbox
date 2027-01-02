@@ -66,7 +66,13 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                 className={`hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold truncate ${
                   activeSubject === 'physics'
                     ? 'bg-indigo-100 text-indigo-800'
-                    : 'bg-sky-100 text-sky-800'
+                    : activeSubject === 'biology'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : activeSubject === 'chemistry'
+                        ? 'bg-violet-100 text-violet-800'
+                        : activeSubject === 'geography'
+                          ? 'bg-teal-100 text-teal-800'
+                          : 'bg-sky-100 text-sky-800'
                 }`}
               >
                 {activeModule.subject} · {activeModule.grade} · {activeModule.chapter}

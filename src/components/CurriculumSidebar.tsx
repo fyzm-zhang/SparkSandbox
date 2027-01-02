@@ -107,6 +107,17 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
     return p && (p.solvedQuestIds.length > 0 || Object.keys(p.trapAttempts).length > 0);
   }).length;
 
+  const activeCardClass =
+    activeSubject === 'physics'
+      ? 'bg-indigo-600 text-white shadow-xs'
+      : activeSubject === 'biology'
+        ? 'bg-emerald-600 text-white shadow-xs'
+        : activeSubject === 'chemistry'
+          ? 'bg-violet-600 text-white shadow-xs'
+          : activeSubject === 'geography'
+            ? 'bg-teal-600 text-white shadow-xs'
+            : 'bg-sky-600 text-white shadow-xs';
+
   const sidebarBody = (
     <div className="h-full flex flex-col bg-white border-r border-slate-200/90 w-76 sm:w-80 select-none">
       {/* 顶部标题与双学科切换器 */}
@@ -255,9 +266,7 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
                         }}
                         className={`w-full p-2.5 rounded-xl text-left transition cursor-pointer flex items-start justify-between gap-2 ${
                           active
-                            ? activeSubject === 'physics'
-                              ? 'bg-indigo-600 text-white shadow-xs'
-                              : activeSubject === 'chemistry' ? 'bg-violet-600 text-white shadow-xs' : activeSubject === 'geography' ? 'bg-teal-600 text-white shadow-xs' : 'bg-sky-600 text-white shadow-xs'
+                            ? activeCardClass
                             : 'hover:bg-slate-100 text-slate-700'
                         }`}
                       >
@@ -319,7 +328,7 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
           <div className="mt-2 space-y-1">
             {unmappedModules.map((mod) => <button key={mod.id} type="button" aria-current={mod.id === activeModuleId ? 'page' : undefined}
               onClick={() => { onSelectModule(mod.id); onCloseMobile(); }}
-              className={`block w-full rounded-lg px-2 py-2 text-left text-xs ${mod.id === activeModuleId ? 'bg-sky-600 text-white' : 'hover:bg-slate-100 text-slate-700'}`}>
+              className={`block w-full rounded-lg px-2 py-2 text-left text-xs ${mod.id === activeModuleId ? activeCardClass : 'hover:bg-slate-100 text-slate-700'}`}>
               {mod.title}
             </button>)}
           </div>
