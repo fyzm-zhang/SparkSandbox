@@ -189,7 +189,7 @@ export const PhysicsOpticsThermalCanvas: React.FC<PhysicsOpticsThermalCanvasProp
 
             {/* 与界面夹角警示提示 */}
             {inc > 0 && (
-              <text x={175} y={oy - 10} fill="#64748B" fontSize={12} fontWeight="bold">
+              <text x={60} y={435} fill="#475569" fontSize={12} fontWeight="bold">
                 与界面夹角 = {(90 - inc).toFixed(0)}°（陷阱诱饵！）
               </text>
             )}

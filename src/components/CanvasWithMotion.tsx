@@ -1,5 +1,6 @@
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { ParamControl, TopicCanvasProps } from '../types/sandbox';
+import { DiagramLabelLayout } from './DiagramLabelLayout';
 
 const MOTION_KEY = 'spark_sandbox_canvas_motion_v1';
 const DURATION_MS = 260;
@@ -127,8 +128,10 @@ export const CanvasWithMotion: React.FC<CanvasWithMotionProps> = ({
       </label>
     </div>
     <div ref={surface} className="experiment-visual">
-      <Canvas {...canvasProps} params={display} onParamChange={handleDirectChange}
-        isQuestSolved={isQuestSolved && displaySolved} />
+      <DiagramLabelLayout revision={display}>
+        <Canvas {...canvasProps} params={display} onParamChange={handleDirectChange}
+          isQuestSolved={isQuestSolved && displaySolved} />
+      </DiagramLabelLayout>
     </div>
   </div>;
 };
