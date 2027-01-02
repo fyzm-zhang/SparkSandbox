@@ -409,9 +409,9 @@ export const QuadraticCanvas: React.FC<TopicCanvasProps> = ({
                     stroke="#334155"
                     strokeWidth={1.6}
                   />
-                  <text x={originSvg.sx - 10} y={sy + 4} textAnchor="end">
-                    {ty}
-                  </text>
+                  {!(activeQuest?.id === 'quest-1-arch-star' && ty === 4) && (
+                    <text x={originSvg.sx - 10} y={sy + 4} textAnchor="end">{ty}</text>
+                  )}
                 </g>
               );
             })}
