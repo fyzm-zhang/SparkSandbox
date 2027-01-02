@@ -65,10 +65,10 @@ export const PhysicsMechanicsCanvas: React.FC<PhysicsMechanicsCanvasProps> = ({
       case 'lever-force-arm': {
         // 左端 F2 = 6N, L2 = 4格 => 阻力矩 = 24
         const dRight = params.dRight ?? 4; // 右侧挂点距支点格数
-        const angleDeg = Math.round(params.angleDeg ?? 90); // 拉力与杠杆夹角 30°..90°
+        const angleDeg = params.angleDeg ?? 90; // 拉力与杠杆夹角 30°..90°
         const realArm = dRight * Math.sin((angleDeg * Math.PI) / 180);
         const fPull = 24 / realArm;
-        return `左阻力×力臂 = 6N×4格 = 24 ｜ 右拉力夹角 ${angleDeg}° → 真实垂直力臂 L₁ = ${realArm.toFixed(2)}格 → 所需拉力 F₁ = ${fPull.toFixed(1)} N！`;
+        return `左阻力×力臂 = 6N×4格 = 24 ｜ 右拉力夹角 ${angleDeg.toFixed(0)}° → 真实垂直力臂 L₁ = ${realArm.toFixed(2)}格 → 所需拉力 F₁ = ${fPull.toFixed(1)} N！`;
       }
     }
   };
@@ -305,7 +305,7 @@ export const PhysicsMechanicsCanvas: React.FC<PhysicsMechanicsCanvasProps> = ({
 
       case 'lever-force-arm': {
         const dRight = params.dRight ?? 4;
-        const angleDeg = Math.round(params.angleDeg ?? 90);
+        const angleDeg = params.angleDeg ?? 90;
         const ox = 330;
         const oy = 185;
         const gridPx = 42; // 每格 42px
@@ -367,6 +367,8 @@ export const PhysicsMechanicsCanvas: React.FC<PhysicsMechanicsCanvasProps> = ({
               stroke="#059669"
               strokeWidth={5.5}
             />
+            <line className="experiment-flow" x1={rightX} y1={oy} x2={rightX + dirX * 135} y2={oy + dirY * 135}
+              stroke="#D1FAE5" strokeWidth={2.5} strokeDasharray="7 16" />
             <circle cx={rightX} cy={oy} r={6} fill="#059669" />
             {/* 从支点到力作用线的垂线 */}
             <line x1={ox} y1={oy} x2={footX} y2={footY} stroke="#E11D48" strokeWidth={4.5} />
@@ -376,7 +378,7 @@ export const PhysicsMechanicsCanvas: React.FC<PhysicsMechanicsCanvasProps> = ({
               真实垂直力臂 L₁ = {realArmGrids.toFixed(2)}格
             </text>
             <text x={360} y={395} textAnchor="middle" fill="#047857" fontSize={16} fontWeight="bold">
-              弹簧秤 F₁ = {fPull.toFixed(1)} N (夹角{angleDeg}°)
+              弹簧秤 F₁ = {fPull.toFixed(1)} N (夹角{angleDeg.toFixed(0)}°)
             </text>
           </g>
         );

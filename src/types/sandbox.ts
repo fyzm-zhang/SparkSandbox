@@ -35,6 +35,8 @@ export interface ParamControl {
   defaultValue: number;
   color: string;
   unit?: string;
+  /** 连续量可平滑过渡，选项和状态应设为 discrete。默认按步长变化。 */
+  motion?: 'continuous' | 'discrete';
 }
 
 /**
