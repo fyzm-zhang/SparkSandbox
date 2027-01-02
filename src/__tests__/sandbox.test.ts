@@ -13,12 +13,14 @@ import type { ParamControl, TopicModule } from '../types/sandbox';
 
 let MATH_MODULES: TopicModule[] = [];
 let PHYSICS_MODULES: TopicModule[] = [];
+let BIOLOGY_MODULES: TopicModule[] = [];
 let TOPIC_MODULES: TopicModule[] = [];
 
 beforeAll(async () => {
   const loaded = await loadAllModules();
   MATH_MODULES = loaded.math;
   PHYSICS_MODULES = loaded.physics;
+  BIOLOGY_MODULES = loaded.biology;
   TOPIC_MODULES = loaded.all;
 });
 
@@ -96,11 +98,12 @@ function canSolveWithinBounds(
 }
 
 describe('SparkSandbox 课程模块与参数范围完整性测试', () => {
-  it('注册表包含 34 个数学模块与 12 个物理模块，所有模块 ID 唯一且与首屏目录索引严格一致', () => {
+  it('注册表包含数学、物理和生物模块，所有模块 ID 唯一且与首屏目录索引严格一致', () => {
     expect(MATH_MODULES.length).toBe(34);
     expect(PHYSICS_MODULES.length).toBe(12);
-    expect(TOPIC_MODULES.length).toBe(46);
-    expect(MODULE_CATALOG.length).toBe(46);
+    expect(BIOLOGY_MODULES.length).toBe(12);
+    expect(TOPIC_MODULES.length).toBe(58);
+    expect(MODULE_CATALOG.length).toBe(58);
 
     const ids = TOPIC_MODULES.map((m) => m.id);
     expect(new Set(ids).size).toBe(TOPIC_MODULES.length);
