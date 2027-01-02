@@ -94,3 +94,18 @@ a:focus-visible {
     animation: none;
   }
 }
+
+/* 调整参数时沿光线或力的方向显示流动，停止后保持静态。 */
+.experiment-flow {
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-motion="on"][data-moving="true"] .experiment-flow {
+  opacity: 0.9;
+  animation: experiment-flow 450ms linear infinite;
+}
+
+@keyframes experiment-flow {
+  to { stroke-dashoffset: -46; }
+}

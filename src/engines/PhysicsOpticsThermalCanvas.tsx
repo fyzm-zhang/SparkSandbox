@@ -31,17 +31,18 @@ export const PhysicsOpticsThermalCanvas: React.FC<PhysicsOpticsThermalCanvasProp
   const renderHeader = () => {
     switch (variant) {
       case 'refraction-laser': {
-        const inc = Math.round(params.incDeg ?? 45);
+        const inc = params.incDeg ?? 45;
+        const incLabel = inc.toFixed(0);
         const n2 = params.nIndex ?? 1.33;
         const fromWater = Math.round(params.fromWater ?? 0) === 1;
         const n1 = fromWater ? n2 : 1.0;
         const nt = fromWater ? 1.0 : n2;
         const sinRef = (n1 / nt) * Math.sin((inc * Math.PI) / 180);
         if (sinRef >= 1) {
-          return `水/玻璃射向空气：入射角 ${inc}° 已达临界角 → ⚡ 发生全反射（折射光线完全消失，反射角=${inc}°）！`;
+          return `水/玻璃射向空气：入射角 ${incLabel}° 已达临界角 → ⚡ 发生全反射（折射光线完全消失，反射角=${incLabel}°）！`;
         }
         const refDeg = ((Math.asin(sinRef) * 180) / Math.PI).toFixed(1);
-        return `入射角(与法线夹角!) i = ${inc}° ｜ 反射角 r = ${inc}° ｜ 折射角 γ = ${refDeg}° （空气中的角永远更大）`;
+        return `入射角(与法线夹角!) i = ${incLabel}° ｜ 反射角 r = ${incLabel}° ｜ 折射角 γ = ${refDeg}° （空气中的角永远更大）`;
       }
       case 'convex-lens-bench': {
         const f = params.f ?? 10;
@@ -112,7 +113,8 @@ export const PhysicsOpticsThermalCanvas: React.FC<PhysicsOpticsThermalCanvasProp
   const renderSvg = () => {
     switch (variant) {
       case 'refraction-laser': {
-        const inc = Math.round(params.incDeg ?? 45);
+        const inc = params.incDeg ?? 45;
+        const incLabel = inc.toFixed(0);
         const n2 = params.nIndex ?? 1.33;
         const fromWater = Math.round(params.fromWater ?? 0) === 1;
         const ox = 360;
@@ -151,9 +153,10 @@ export const PhysicsOpticsThermalCanvas: React.FC<PhysicsOpticsThermalCanvasProp
 
             {/* 入射光线（鲜红带箭头） */}
             <line x1={incX} y1={incY} x2={ox} y2={oy} stroke="#E11D48" strokeWidth={4.5} strokeLinecap="round" />
+            <line className="experiment-flow" x1={incX} y1={incY} x2={ox} y2={oy} stroke="#FFE4E6" strokeWidth={2.5} strokeDasharray="7 16" />
             <circle cx={incX} cy={incY} r={8} fill="#E11D48" />
             <text x={incX} y={incY + (fromWater ? 22 : -14)} textAnchor="middle" fill="#BE123C" fontSize={13} fontWeight="bold">
-              激光笔（入射角 {inc}°）
+              激光笔（入射角 {incLabel}°）
             </text>
 
             {/* 反射光线（橙色） */}
@@ -166,9 +169,10 @@ export const PhysicsOpticsThermalCanvas: React.FC<PhysicsOpticsThermalCanvasProp
               strokeWidth={isTIR ? 4.5 : 2.8}
               strokeOpacity={isTIR ? 1 : 0.75}
             />
+            <line className="experiment-flow" x1={ox} y1={oy} x2={reflX} y2={reflY} stroke="#FFF7ED" strokeWidth={2} strokeDasharray="7 16" />
             {inc > 0 && (
               <text x={reflX} y={reflY + (fromWater ? 22 : -12)} textAnchor="middle" fill="#B45309" fontSize={12.5} fontWeight="bold">
-                反射光 ({inc}°)
+                反射光 ({incLabel}°)
               </text>
             )}
 
@@ -176,6 +180,7 @@ export const PhysicsOpticsThermalCanvas: React.FC<PhysicsOpticsThermalCanvasProp
             {!isTIR && (
               <g>
                 <line x1={ox} y1={oy} x2={refrX} y2={refrY} stroke="#059669" strokeWidth={4.5} strokeLinecap="round" />
+                <line className="experiment-flow" x1={ox} y1={oy} x2={refrX} y2={refrY} stroke="#D1FAE5" strokeWidth={2.5} strokeDasharray="7 16" />
                 <text x={refrX} y={refrY + (fromWater ? -12 : 22)} textAnchor="middle" fill="#047857" fontSize={13} fontWeight="bold">
                   折射光 ({refAngle.toFixed(1)}°)
                 </text>
@@ -185,7 +190,7 @@ export const PhysicsOpticsThermalCanvas: React.FC<PhysicsOpticsThermalCanvasProp
             {/* 与界面夹角警示提示 */}
             {inc > 0 && (
               <text x={175} y={oy - 10} fill="#64748B" fontSize={12} fontWeight="bold">
-                与界面夹角 = {90 - inc}°（陷阱诱饵！）
+                与界面夹角 = {(90 - inc).toFixed(0)}°（陷阱诱饵！）
               </text>
             )}
             <circle cx={ox} cy={oy} r={5} fill="#0F172A" />

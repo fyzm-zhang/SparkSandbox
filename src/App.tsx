@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef, Suspense } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useCallback, useRef, Suspense } from 'react';
 import { Gamepad2, AlertTriangle, ShieldCheck, Award } from 'lucide-react';
 import {
   JUNIOR_HIGH_ROADMAP_PREVIEWS,
@@ -36,6 +36,7 @@ import {
 import type { EditionId, EditionPlacements, SpecificEdition } from './modules/editions/types';
 import { TextbookComparison } from './components/TextbookComparison';
 import { ObservationNotebook } from './components/ObservationNotebook';
+import { CanvasWithMotion } from './components/CanvasWithMotion';
 import { GRADE_METAS } from './types/sandbox';
 import {
   loadAllProgress,
@@ -125,6 +126,8 @@ export const App: React.FC = () => {
   const [params, setParams] = useState<Record<string, number>>(() =>
     activeModule ? getInitialParamsForModule(activeModule, activeModule.quests[0]?.id ?? null) : {}
   );
+  const paramsRef = useRef(params);
+  useLayoutEffect(() => { paramsRef.current = params; }, [params]);
   const [lastChangedKey, setLastChangedKey] = useState<string | null>(null);
   const [presetNote, setPresetNote] = useState<string | null>(null);
   const [muted, setMuted] = useState<boolean>(false);
@@ -275,7 +278,8 @@ export const App: React.FC = () => {
     (key: string, value: number) => {
       setPresetNote(null);
       setLastChangedKey(key);
-      const next = { ...params, [key]: value };
+      const next = { ...paramsRef.current, [key]: value };
+      paramsRef.current = next;
       setParams(next);
       if (
         activeQuest &&
@@ -291,7 +295,7 @@ export const App: React.FC = () => {
         soundEngine.playSuccessChime();
       }
     },
-    [params, activeQuest, solvedIds, activeCatalogMeta.id, updateModuleProgress]
+    [activeQuest, solvedIds, activeCatalogMeta.id, updateModuleProgress]
   );
 
   const handleApplyPreset = (preset: PresetItem) => {
@@ -596,7 +600,7 @@ export const App: React.FC = () => {
                   </div>
                 }
               >
-                <CanvasComponent
+                <CanvasWithMotion key={activeCatalogMeta.id} Canvas={CanvasComponent} controls={activeModule.params}
                   params={params}
                   onParamChange={handleParamChange}
                   activeQuest={activeTab === 'explore' ? activeQuest : null}

@@ -24,8 +24,8 @@ export const GRADE_8_PHYSICS_MODULES: TopicModule[] = [
     title: '光的反射与折射 · 激光入水偏折台',
     subtitle: '光线与镜面成30°角，入射角也是30°吗？转动激光笔看清“法线夹角”与全反射奇迹',
     params: [
-      { key: 'incDeg', symbol: 'i', label: '入射角（与法线夹角 °）', description: '0°表示垂直射入水面，角度越大越倾斜', min: 0, max: 75, step: 5, defaultValue: 45, color: '#e11d48' },
-      { key: 'nIndex', symbol: 'n', label: '下方介质折射率', description: '1.33=水 ｜ 1.50=玻璃（越大偏折越厉害）', min: 1.2, max: 1.6, step: 0.1, defaultValue: 1.3, color: '#0284c7' },
+      { key: 'incDeg', symbol: 'i', label: '入射角（与法线夹角 °）', description: '0°表示垂直射入水面，角度越大越倾斜', min: 0, max: 75, step: 5, defaultValue: 45, color: '#e11d48', motion: 'continuous' },
+      { key: 'nIndex', symbol: 'n', label: '下方介质折射率', description: '1.33=水 ｜ 1.50=玻璃（越大偏折越厉害）', min: 1.2, max: 1.6, step: 0.1, defaultValue: 1.3, color: '#0284c7', motion: 'continuous' },
       { key: 'fromWater', symbol: '逆', label: '光源位置切换', description: '0=从空气射入水中 ｜ 1=从水底射向空气', min: 0, max: 1, step: 1, defaultValue: 0, color: '#059669' },
     ],
     presets: [
@@ -609,7 +609,7 @@ export const GRADE_8_PHYSICS_MODULES: TopicModule[] = [
     subtitle: '弹簧测力计从竖直拉变成斜着拉，杠杆保持水平，拉力变不变？看红色垂直力臂缩水真相！',
     params: [
       { key: 'dRight', symbol: 'd', label: '右侧挂点距支点格数', description: '挂钩离支点 O 的水平格数（左端固定 6N×4格=24）', min: 3, max: 6, step: 1, defaultValue: 4, color: '#0284c7' },
-      { key: 'angleDeg', symbol: 'α', label: '弹簧测力计拉力夹角 (°)', description: '90°=竖直向下拉（力臂最长最省力）｜ 30°=大幅斜拉', min: 30, max: 90, step: 15, defaultValue: 90, color: '#e11d48' },
+      { key: 'angleDeg', symbol: 'α', label: '弹簧测力计拉力夹角 (°)', description: '90°=竖直向下拉（力臂最长最省力）｜ 30°=大幅斜拉', min: 30, max: 90, step: 15, defaultValue: 90, color: '#e11d48', motion: 'continuous' },
     ],
     presets: [
       { id: 'lv-90', label: '竖直向下拉 (90°, 拉力6N)', emoji: '⬇️', values: { dRight: 4, angleDeg: 90 }, note: '竖直拉时力臂正好沿着杠杆尺等于4格，两边对称，只需 6.0N 拉力！' },
