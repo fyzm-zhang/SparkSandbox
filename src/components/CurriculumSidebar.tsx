@@ -22,9 +22,17 @@ import {
   type ModuleCatalogItem,
   type SubjectKey,
 } from '../modules/registry';
+import { EDITIONS, getPlacementGrade } from '../modules/editions';
+import type { EditionId, EditionPlacements } from '../modules/editions/types';
 
 interface CurriculumSidebarProps {
   modules: ModuleCatalogItem[];
+  edition: EditionId;
+  placements: EditionPlacements | null;
+  editionLoading: boolean;
+  editionError: boolean;
+  onSelectEdition: (id: EditionId) => void;
+  onRetryEdition: () => void;
   activeSubject: SubjectKey;
   onSelectSubject: (subj: SubjectKey) => void;
   roadmapPreviews: RoadmapPreviewItem[];
@@ -38,6 +46,12 @@ interface CurriculumSidebarProps {
 
 export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
   modules,
+  edition,
+  placements,
+  editionLoading,
+  editionError,
+  onSelectEdition,
+  onRetryEdition,
   activeSubject,
   onSelectSubject,
   roadmapPreviews,
@@ -69,9 +83,18 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
   const mathCount = modules.filter((m) => getModuleSubjectKey(m) === 'math').length;
   const physicsCount = modules.filter((m) => getModuleSubjectKey(m) === 'physics').length;
 
-  const filteredModules = modules.filter((m) => getModuleSubjectKey(m) === activeSubject);
+  const subjectModules = modules.filter((m) => getModuleSubjectKey(m) === activeSubject);
+  const filteredModules = edition === 'general' ? subjectModules : subjectModules.flatMap((m) => {
+    const placement = placements?.[m.id];
+    if (!placement) return [];
+    const gradeId = getPlacementGrade(placement);
+    return [{ ...m, gradeId, grade: GRADE_METAS.find((g) => g.id === gradeId)?.label ?? m.grade,
+      chapter: (placement[1] === '全' ? '全一册' : placement[1] + '册') + ' · ' + placement[2] }];
+  });
+  const unmappedModules = edition !== 'general' && placements
+    ? subjectModules.filter((m) => !placements[m.id]) : [];
 
-  const studiedCount = filteredModules.filter((m) => {
+  const studiedCount = subjectModules.filter((m) => {
     const p = allProgress[m.id];
     return p && (p.solvedQuestIds.length > 0 || Object.keys(p.trapAttempts).length > 0);
   }).length;
@@ -87,7 +110,7 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
               <span>中小学课本实验导航</span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              {activeSubject === 'math' ? '1-9年级数学' : '8-9年级初中物理'}精选 {filteredModules.length} 单元｜已探索 {studiedCount}/{filteredModules.length}
+              {activeSubject === 'math' ? '1-9年级数学' : '8-9年级初中物理'}精选 {subjectModules.length} 单元｜已探索 {studiedCount}/{subjectModules.length}
             </p>
           </div>
           <button
@@ -129,14 +152,26 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
             物理 ({physicsCount})
           </button>
         </div>
+        <div className="space-y-1">
+          <label htmlFor="textbook-edition" className="block text-xs font-bold text-slate-700">选择教材版本</label>
+          <select id="textbook-edition" value={edition} onChange={(e) => onSelectEdition(e.target.value as EditionId)}
+            className="w-full min-h-[42px] rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800">
+            {EDITIONS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+          </select>
+          <p className="text-xs text-slate-500">{EDITIONS.find((item) => item.id === edition)?.description}；版本目录为部分对应。</p>
+        </div>
       </div>
 
       {/* 年级折叠目录树（自动只展示当前学科有课程的年级） */}
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
+        {editionLoading && <p role="status" className="text-sm text-slate-500">正在加载教材目录…</p>}
+        {editionError && <p role="alert" className="text-sm text-rose-700">目录加载失败。{' '}
+          <button type="button" onClick={onRetryEdition} className="underline">重试</button>
+        </p>}
         {GRADE_METAS.map((gMeta) => {
           const gradeModules = filteredModules.filter((m) => m.gradeId === gMeta.id);
           const gradePreviews =
-            activeSubject === 'math'
+            activeSubject === 'math' && edition === 'general'
               ? roadmapPreviews.filter((r) => r.gradeId === gMeta.id)
               : [];
           if (gradeModules.length === 0 && gradePreviews.length === 0) {
@@ -259,6 +294,16 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
             </div>
           );
         })}
+        {unmappedModules.length > 0 && <details className="rounded-2xl border border-slate-200 p-3 bg-white">
+          <summary className="cursor-pointer text-xs font-bold text-slate-600">通用专题（章节待核对）· {unmappedModules.length} 个</summary>
+          <div className="mt-2 space-y-1">
+            {unmappedModules.map((mod) => <button key={mod.id} type="button" aria-current={mod.id === activeModuleId ? 'page' : undefined}
+              onClick={() => { onSelectModule(mod.id); onCloseMobile(); }}
+              className={`block w-full rounded-lg px-2 py-2 text-left text-xs ${mod.id === activeModuleId ? 'bg-sky-600 text-white' : 'hover:bg-slate-100 text-slate-700'}`}>
+              {mod.title}
+            </button>)}
+          </div>
+        </details>}
       </div>
 
       {previewToast && (

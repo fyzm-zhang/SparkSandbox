@@ -30,6 +30,14 @@ import { RestOverlay } from './components/RestOverlay';
 import { soundEngine } from './utils/sound';
 import { getInitialParamsForModule } from './utils/moduleParams';
 import {
+  EDITION_SOURCES, getEditionLabel, getPlacementGrade,
+  loadEditionPlacements, loadPreferredEdition, savePreferredEdition,
+} from './modules/editions';
+import type { EditionId, EditionPlacements, SpecificEdition } from './modules/editions/types';
+import { TextbookComparison } from './components/TextbookComparison';
+import { ObservationNotebook } from './components/ObservationNotebook';
+import { GRADE_METAS } from './types/sandbox';
+import {
   loadAllProgress,
   loadLearnerName,
   loadRhythmSnapshot,
@@ -67,6 +75,39 @@ export const App: React.FC = () => {
   const [activeSubject, setActiveSubject] = useState<SubjectKey>(() =>
     getModuleSubjectKey(activeCatalogMeta)
   );
+  const [edition, setEdition] = useState<EditionId>(loadPreferredEdition);
+  const [editionData, setEditionData] = useState<{
+    id: SpecificEdition; placements: EditionPlacements;
+  } | null>(null);
+  const [editionError, setEditionError] = useState(false);
+  const [editionRetry, setEditionRetry] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    setEditionError(false);
+    if (edition !== 'general') {
+      loadEditionPlacements(edition).then((placements) => {
+        if (!cancelled) setEditionData({ id: edition, placements });
+      }).catch(() => {
+        if (!cancelled) setEditionError(true);
+      });
+    }
+    return () => { cancelled = true; };
+  }, [edition, editionRetry]);
+  const placements = edition !== 'general' && editionData?.id === edition
+    ? editionData.placements : null;
+  const editionLoading = edition !== 'general' && !placements && !editionError;
+  const activePlacement = placements?.[activeCatalogMeta.id];
+  const displayMeta = activePlacement ? {
+    ...activeCatalogMeta,
+    grade: GRADE_METAS.find((g) => g.id === getPlacementGrade(activePlacement))?.label ?? activeCatalogMeta.grade,
+    chapter: (activePlacement[1] === '全' ? '全一册' : activePlacement[1] + '册') + ' · ' + activePlacement[2],
+  } : edition === 'general' ? activeCatalogMeta : {
+    ...activeCatalogMeta, grade: '专题建议：' + activeCatalogMeta.grade, chapter: '本版章节待核对',
+  };
+  const handleSelectEdition = (id: EditionId) => {
+    setEdition(id);
+    savePreferredEdition(id);
+  };
   const [lastModuleBySubject, setLastModuleBySubject] = useState<Record<SubjectKey, string>>({
     math: MATH_CATALOG[0].id,
     physics: PHYSICS_CATALOG[0].id,
@@ -471,7 +512,7 @@ export const App: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F5F0] text-slate-800">
       <HeaderBar
-        activeModule={activeCatalogMeta}
+        activeModule={displayMeta}
         activeSubject={activeSubject}
         onSelectSubject={handleSelectSubject}
         totalModulesCount={MODULE_CATALOG.length}
@@ -491,6 +532,12 @@ export const App: React.FC = () => {
         {/* 左侧：中小学多学科课本目录树 */}
         <CurriculumSidebar
           modules={MODULE_CATALOG}
+          edition={edition}
+          placements={placements}
+          editionLoading={editionLoading}
+          editionError={editionError}
+          onSelectEdition={handleSelectEdition}
+          onRetryEdition={() => setEditionRetry((n) => n + 1)}
           activeSubject={activeSubject}
           onSelectSubject={handleSelectSubject}
           roadmapPreviews={JUNIOR_HIGH_ROADMAP_PREVIEWS}
@@ -508,9 +555,9 @@ export const App: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-sky-700 mb-1">
               <span>{activeCatalogMeta.subject}</span>
               <span>•</span>
-              <span>{activeCatalogMeta.grade}</span>
+              <span>{activePlacement ? displayMeta.grade : '专题建议：' + activeCatalogMeta.grade}</span>
               <span>•</span>
-              <span>{activeCatalogMeta.chapter}</span>
+              <span>{activePlacement ? displayMeta.chapter : edition === 'general' ? activeCatalogMeta.chapter : '本版章节待核对'}</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
               {activeCatalogMeta.title}
@@ -518,6 +565,14 @@ export const App: React.FC = () => {
             {activeModule && (
               <p className="text-xs sm:text-sm text-slate-600 mt-1">{activeModule.subtitle}</p>
             )}
+            {edition !== 'general' && (
+              <p className="text-xs text-slate-600 mt-1">
+                {getEditionLabel(edition)}：{activePlacement ? <>
+                  关联知识点「{activePlacement[3]}」 · <a className="underline text-sky-700" href={EDITION_SOURCES[activePlacement[4]].url} target="_blank" rel="noreferrer">{EDITION_SOURCES[activePlacement[4]].label}</a>
+                </> : editionLoading ? '目录加载中…' : '本专题的章节对应关系尚待核对，仍可使用通用实验。'}
+              </p>
+            )}
+            <TextbookComparison key={activeCatalogMeta.id} moduleId={activeCatalogMeta.id} />
           </div>
 
           {!activeModule || !CanvasComponent ? (
@@ -550,6 +605,9 @@ export const App: React.FC = () => {
                   presetNote={presetNote}
                 />
               </Suspense>
+
+              <ObservationNotebook key={activeCatalogMeta.id} controls={activeModule.params}
+                values={params} observation={activeModule.summaryPoints[0]} />
 
               {/* 当切换到避坑或陷阱挑战标签时，画布下方依然提供参数控制台方便孩子自己动手验证 */}
               {activeTab !== 'explore' && (
