@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Volume2, VolumeX, Menu, Calculator, Atom } from 'lucide-react';
+import { Sparkles, Volume2, VolumeX, Menu, Calculator, Atom, Leaf } from 'lucide-react';
 import type { RhythmConfig } from '../types/sandbox';
 import type { SubjectKey } from '../modules/registry';
 import { StudyRhythmTimer } from './StudyRhythmTimer';
@@ -108,6 +108,10 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             >
               <Atom className="w-3.5 h-3.5" />
               物理
+            </button>
+            <button type="button" aria-pressed={activeSubject === 'biology'} onClick={() => onSelectSubject('biology')}
+              className={`min-h-[34px] px-2.5 rounded-lg text-xs font-extrabold flex items-center gap-1 transition cursor-pointer ${activeSubject === 'biology' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
+              <Leaf className="w-3.5 h-3.5" /> 生物
             </button>
           </div>
         </div>

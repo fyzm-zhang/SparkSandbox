@@ -453,7 +453,7 @@ export function exportAllStudiedSummaryHtml(
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:16px;margin-bottom:20px;">
       <div>
-        <h1 style="margin:0;font-size:24px;">悟理沙盒 · 数学探究与防坑总温习报告</h1>
+        <h1 style="margin:0;font-size:24px;">悟理沙盒 · 学科探究与防坑总温习报告</h1>
         <div style="font-size:13px;color:#64748b;margin-top:4px;">学习者：${escapeHtml(displayLearner)} ｜ 已探索专题数：${studiedModules.length} 个 ｜ 导出日期：${escapeHtml(dateStr)}</div>
       </div>
       <button class="no-print" onclick="window.print()" style="background:#0284c7;color:#fff;border:none;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;">🖨️ 打印总报告</button>

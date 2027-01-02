@@ -1,6 +1,7 @@
 import type { GradeId, RoadmapPreviewItem, TopicModule } from '../types/sandbox';
+import { BIOLOGY_CATALOG } from './biology/catalog';
 
-export type SubjectKey = 'math' | 'physics';
+export type SubjectKey = 'math' | 'physics' | 'biology';
 
 /**
  * 轻量级课程目录索引条目（首屏仅加载目录元数据，具体年级的题库与关卡按需懒加载）
@@ -63,10 +64,11 @@ export const MODULE_CATALOG: ModuleCatalogItem[] = [
   { id: "phy9-electric-power", gradeId: 'G9', subject: "初中物理", grade: "九年级", chapter: "第十八章 · 电功率与焦耳定律", title: "灯泡明暗大反转 · 串联3W比6W更亮实验室", questCount: 1, trapIds: ["phy9-bp-tr1", "phy9-bp-tr2"] },
   { id: "phy9-safe-electricity", gradeId: 'G9', subject: "初中物理", grade: "九年级", chapter: "第十九章 · 家庭电路与安全用电", title: "家庭电路故障排查 · 测电笔断零线实验室", questCount: 1, trapIds: ["phy9-hm-tr1"] },
   { id: "phy9-electromagnetism", gradeId: 'G9', subject: "初中物理", grade: "九年级", chapter: "第二十章 · 电与磁（电磁铁、电动机与发电机）", title: "电与磁三巨头 · 电磁铁、电动机与发电机辨析台", questCount: 1, trapIds: ["phy9-em-tr1"] },
+  ...BIOLOGY_CATALOG,
 ];
 
 export function getModuleSubjectKey(mod: { subject: string }): SubjectKey {
-  return mod.subject.includes('物理') ? 'physics' : 'math';
+  return mod.subject.includes('生物') ? 'biology' : mod.subject.includes('物理') ? 'physics' : 'math';
 }
 
 export const MATH_CATALOG: ModuleCatalogItem[] = MODULE_CATALOG.filter(
@@ -75,6 +77,9 @@ export const MATH_CATALOG: ModuleCatalogItem[] = MODULE_CATALOG.filter(
 
 export const PHYSICS_CATALOG: ModuleCatalogItem[] = MODULE_CATALOG.filter(
   (m) => getModuleSubjectKey(m) === 'physics'
+);
+export const BIOLOGY_MODULE_CATALOG: ModuleCatalogItem[] = MODULE_CATALOG.filter(
+  (m) => getModuleSubjectKey(m) === 'biology'
 );
 
 export const JUNIOR_HIGH_ROADMAP_PREVIEWS: RoadmapPreviewItem[] = [];
@@ -87,12 +92,14 @@ type PackKey =
   | 'math-g8'
   | 'math-g9'
   | 'phy-g8'
-  | 'phy-g9';
+  | 'phy-g9'
+  | 'biology';
 
 const packCache = new Map<PackKey, Promise<TopicModule[]>>();
 const moduleSyncCache = new Map<string, TopicModule>();
 
 function resolvePackKey(item: ModuleCatalogItem): PackKey {
+  if (getModuleSubjectKey(item) === 'biology') return 'biology';
   if (getModuleSubjectKey(item) === 'physics') {
     return item.gradeId === 'G8' ? 'phy-g8' : 'phy-g9';
   }
@@ -145,6 +152,9 @@ function loadPack(key: PackKey): Promise<TopicModule[]> {
     case 'phy-g9':
       loader = import('./physics/grade9Physics').then((m) => m.GRADE_9_PHYSICS_MODULES);
       break;
+    case 'biology':
+      loader = import('./biology/topics').then((m) => m.BIOLOGY_MODULES);
+      break;
   }
 
   const tracked = Promise.all([loader, import('./corePractice')]).then(([loaded, { addCorePractice }]) => {
@@ -172,9 +182,10 @@ export async function loadModuleById(id: string): Promise<TopicModule | null> {
 export async function loadAllModules(): Promise<{
   math: TopicModule[];
   physics: TopicModule[];
+  biology: TopicModule[];
   all: TopicModule[];
 }> {
-  const [g12, g34, g56, g7, g8, g9, p8, p9] = await Promise.all([
+  const [g12, g34, g56, g7, g8, g9, p8, p9, biology] = await Promise.all([
     loadPack('math-g1-2'),
     loadPack('math-g3-4'),
     loadPack('math-g5-6'),
@@ -183,8 +194,9 @@ export async function loadAllModules(): Promise<{
     loadPack('math-g9'),
     loadPack('phy-g8'),
     loadPack('phy-g9'),
+    loadPack('biology'),
   ]);
   const math = [...g12, ...g34, ...g56, ...g7, ...g8, ...g9];
   const physics = [...p8, ...p9];
-  return { math, physics, all: [...math, ...physics] };
+  return { math, physics, biology, all: [...math, ...physics, ...biology] };
 }

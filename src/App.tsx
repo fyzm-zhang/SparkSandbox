@@ -3,6 +3,7 @@ import { Gamepad2, AlertTriangle, ShieldCheck, Award } from 'lucide-react';
 import {
   JUNIOR_HIGH_ROADMAP_PREVIEWS,
   MATH_CATALOG,
+  BIOLOGY_MODULE_CATALOG,
   MODULE_CATALOG,
   PHYSICS_CATALOG,
   getCachedModule,
@@ -77,6 +78,7 @@ export const App: React.FC = () => {
     getModuleSubjectKey(activeCatalogMeta)
   );
   const [edition, setEdition] = useState<EditionId>(loadPreferredEdition);
+  const displayEdition = activeSubject === 'biology' ? 'general' : edition;
   const [editionData, setEditionData] = useState<{
     id: SpecificEdition; placements: EditionPlacements;
   } | null>(null);
@@ -85,24 +87,24 @@ export const App: React.FC = () => {
   useEffect(() => {
     let cancelled = false;
     setEditionError(false);
-    if (edition !== 'general') {
-      loadEditionPlacements(edition).then((placements) => {
-        if (!cancelled) setEditionData({ id: edition, placements });
+    if (displayEdition !== 'general') {
+      loadEditionPlacements(displayEdition).then((placements) => {
+        if (!cancelled) setEditionData({ id: displayEdition, placements });
       }).catch(() => {
         if (!cancelled) setEditionError(true);
       });
     }
     return () => { cancelled = true; };
-  }, [edition, editionRetry]);
-  const placements = edition !== 'general' && editionData?.id === edition
+  }, [displayEdition, editionRetry]);
+  const placements = displayEdition !== 'general' && editionData?.id === displayEdition
     ? editionData.placements : null;
-  const editionLoading = edition !== 'general' && !placements && !editionError;
+  const editionLoading = displayEdition !== 'general' && !placements && !editionError;
   const activePlacement = placements?.[activeCatalogMeta.id];
   const displayMeta = activePlacement ? {
     ...activeCatalogMeta,
     grade: GRADE_METAS.find((g) => g.id === getPlacementGrade(activePlacement))?.label ?? activeCatalogMeta.grade,
     chapter: (activePlacement[1] === '全' ? '全一册' : activePlacement[1] + '册') + ' · ' + activePlacement[2],
-  } : edition === 'general' ? activeCatalogMeta : {
+  } : displayEdition === 'general' ? activeCatalogMeta : {
     ...activeCatalogMeta, grade: '专题建议：' + activeCatalogMeta.grade, chapter: '本版章节待核对',
   };
   const handleSelectEdition = (id: EditionId) => {
@@ -112,6 +114,7 @@ export const App: React.FC = () => {
   const [lastModuleBySubject, setLastModuleBySubject] = useState<Record<SubjectKey, string>>({
     math: MATH_CATALOG[0].id,
     physics: PHYSICS_CATALOG[0].id,
+    biology: BIOLOGY_MODULE_CATALOG[0].id,
   });
 
   const [allProgress, setAllProgress] = useState<AllLearningProgress>(() => loadAllProgress());
@@ -255,7 +258,7 @@ export const App: React.FC = () => {
     if (getModuleSubjectKey(activeCatalogMeta) !== subj) {
       const targetId =
         lastModuleBySubject[subj] ??
-        (subj === 'physics' ? PHYSICS_CATALOG[0].id : MATH_CATALOG[0].id);
+        (subj === 'biology' ? BIOLOGY_MODULE_CATALOG[0].id : subj === 'physics' ? PHYSICS_CATALOG[0].id : MATH_CATALOG[0].id);
       handleSelectModule(targetId);
     }
   };
@@ -536,10 +539,10 @@ export const App: React.FC = () => {
         {/* 左侧：中小学多学科课本目录树 */}
         <CurriculumSidebar
           modules={MODULE_CATALOG}
-          edition={edition}
+          edition={displayEdition}
           placements={placements}
           editionLoading={editionLoading}
-          editionError={editionError}
+          editionError={displayEdition !== 'general' && editionError}
           onSelectEdition={handleSelectEdition}
           onRetryEdition={() => setEditionRetry((n) => n + 1)}
           activeSubject={activeSubject}
@@ -561,7 +564,7 @@ export const App: React.FC = () => {
               <span>•</span>
               <span>{activePlacement ? displayMeta.grade : '专题建议：' + activeCatalogMeta.grade}</span>
               <span>•</span>
-              <span>{activePlacement ? displayMeta.chapter : edition === 'general' ? activeCatalogMeta.chapter : '本版章节待核对'}</span>
+              <span>{activePlacement ? displayMeta.chapter : displayEdition === 'general' ? activeCatalogMeta.chapter : '本版章节待核对'}</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
               {activeCatalogMeta.title}
@@ -569,14 +572,14 @@ export const App: React.FC = () => {
             {activeModule && (
               <p className="text-xs sm:text-sm text-slate-600 mt-1">{activeModule.subtitle}</p>
             )}
-            {edition !== 'general' && (
+            {displayEdition !== 'general' && (
               <p className="text-xs text-slate-600 mt-1">
                 {getEditionLabel(edition)}：{activePlacement ? <>
                   关联知识点「{activePlacement[3]}」 · <a className="underline text-sky-700" href={EDITION_SOURCES[activePlacement[4]].url} target="_blank" rel="noreferrer">{EDITION_SOURCES[activePlacement[4]].label}</a>
                 </> : editionLoading ? '目录加载中…' : '本专题的章节对应关系尚待核对，仍可使用通用实验。'}
               </p>
             )}
-            <TextbookComparison key={activeCatalogMeta.id} moduleId={activeCatalogMeta.id} />
+            {activeSubject !== 'biology' && <TextbookComparison key={activeCatalogMeta.id} moduleId={activeCatalogMeta.id} />}
           </div>
 
           {!activeModule || !CanvasComponent ? (
@@ -731,7 +734,7 @@ export const App: React.FC = () => {
       </div>
 
       <footer className="py-3 px-4 text-center text-xs text-slate-400 border-t border-slate-200/60">
-        悟理沙盒 SparkSandbox V3.5 · 数学(1-9年级精选重难点34单元) + 物理(8-9年级精选重难点12单元)（MIT License）
+        悟理沙盒 SparkSandbox · 数学、物理、生物互动专题（MIT License）
       </footer>
 
       {rhythmPhase === 'resting' && (
