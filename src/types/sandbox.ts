@@ -113,6 +113,12 @@ export interface TrapQuestion {
   options: TrapOption[];
   /** 本题防坑一句话锦囊 */
   shieldTip: string;
+  /** 答错后可使用的独立变式练习 */
+  retryVariant?: {
+    question: string;
+    options: TrapOption[];
+    shieldTip: string;
+  };
 }
 
 /**

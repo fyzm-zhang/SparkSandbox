@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ShieldCheck, ShieldAlert, Eye, Sparkles, CheckCircle2 } from 'lucide-react';
 import type { TrapAttemptRecord, TrapQuestion } from '../types/sandbox';
 import { displayLetter, seededShuffle } from '../utils/shuffle';
+import { RetryPractice } from './RetryPractice';
 
 interface TrapQuizPanelProps {
   traps: TrapQuestion[];
@@ -16,6 +17,7 @@ export const TrapQuizPanel: React.FC<TrapQuizPanelProps> = ({
   onSelectOption,
   onDemoQuestionOnCanvas,
 }) => {
+  const [retryingId, setRetryingId] = useState<string | null>(null);
   const solvedCount = traps.filter((t) => attempts[t.id]?.isNowSolved).length;
 
   return (
@@ -69,6 +71,15 @@ export const TrapQuizPanel: React.FC<TrapQuizPanelProps> = ({
 
               <p className="text-sm font-bold text-slate-900 leading-relaxed">{trap.question}</p>
 
+              {retryingId === trap.id && !record?.isNowSolved ? (
+                <RetryPractice trap={trap} onClose={() => setRetryingId(null)}
+                  onComplete={() => {
+                    const correct = trap.options.find((option) => option.isCorrect);
+                    if (correct) onSelectOption(trap, correct.id);
+                    setRetryingId(null);
+                  }} />
+              ) : (
+                <>
               {/* 选项列表（48px+ 平板友好大按钮） */}
               <div className="space-y-2" role="group" aria-label={`陷阱关卡${idx + 1}的选项`}>
                 {displayOptions.map((opt, optIdx) => {
@@ -148,10 +159,15 @@ export const TrapQuizPanel: React.FC<TrapQuizPanelProps> = ({
                     </div>
                   ) : (
                     <div className="text-xs font-bold text-rose-700">
-                      👉 看懂错在哪儿了吗？试着在上面重新点选正确的答案完成订正吧！
+                      <button type="button" onClick={() => setRetryingId(trap.id)}
+                        className="min-h-[44px] rounded-xl bg-white border border-rose-300 px-3 py-2 text-sm font-bold text-rose-800">
+                        {trap.retryVariant ? '做一道变式题订正' : '查看提示并订正'}
+                      </button>
                     </div>
                   )}
                 </div>
+              )}
+                </>
               )}
             </div>
           );

@@ -78,3 +78,19 @@ input[type="range"].sandbox-slider::-moz-range-thumb {
 .animate-breathe {
   animation: breathe 5s ease-in-out infinite;
 }
+
+/* 键盘操作时清晰显示当前焦点，滑块也适用 */
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 3px solid #0369a1;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-breathe,
+  .animate-pulse,
+  .animate-ping {
+    animation: none;
+  }
+}
