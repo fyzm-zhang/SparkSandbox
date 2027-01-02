@@ -10,6 +10,7 @@ import {
   X,
   Atom,
   Calculator,
+  Leaf,
 } from 'lucide-react';
 import {
   GRADE_METAS,
@@ -82,6 +83,7 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
 
   const mathCount = modules.filter((m) => getModuleSubjectKey(m) === 'math').length;
   const physicsCount = modules.filter((m) => getModuleSubjectKey(m) === 'physics').length;
+  const biologyCount = modules.filter((m) => getModuleSubjectKey(m) === 'biology').length;
 
   const subjectModules = modules.filter((m) => getModuleSubjectKey(m) === activeSubject);
   const filteredModules = edition === 'general' ? subjectModules : subjectModules.flatMap((m) => {
@@ -110,7 +112,7 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
               <span>中小学课本实验导航</span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              {activeSubject === 'math' ? '1-9年级数学' : '8-9年级初中物理'}精选 {subjectModules.length} 单元｜已探索 {studiedCount}/{subjectModules.length}
+              {activeSubject === 'math' ? '1-9年级数学' : activeSubject === 'physics' ? '8-9年级初中物理' : '初中生物'}精选 {subjectModules.length} 单元｜已探索 {studiedCount}/{subjectModules.length}
             </p>
           </div>
           <button
@@ -124,7 +126,7 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
         </div>
 
         {/* 数学 / 物理 一键切换胶囊 */}
-        <div role="group" aria-label="目录学科切换" className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100">
+        <div role="group" aria-label="目录学科切换" className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100">
           <button
             type="button"
             aria-pressed={activeSubject === 'math'}
@@ -151,15 +153,19 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
             <Atom className="w-3.5 h-3.5" />
             物理 ({physicsCount})
           </button>
+          <button type="button" aria-pressed={activeSubject === 'biology'} onClick={() => onSelectSubject('biology')}
+            className={`min-h-[38px] rounded-lg text-xs font-extrabold flex items-center justify-center gap-1 transition cursor-pointer ${activeSubject === 'biology' ? 'bg-white text-emerald-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}>
+            <Leaf className="w-3.5 h-3.5" /> 生物 ({biologyCount})
+          </button>
         </div>
-        <div className="space-y-1">
+        {activeSubject === 'biology' ? <p className="text-xs text-slate-500">按专题建议年级浏览，教材册次待核对。</p> : <div className="space-y-1">
           <label htmlFor="textbook-edition" className="block text-xs font-bold text-slate-700">选择教材版本</label>
           <select id="textbook-edition" value={edition} onChange={(e) => onSelectEdition(e.target.value as EditionId)}
             className="w-full min-h-[42px] rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800">
             {EDITIONS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
           </select>
           <p className="text-xs text-slate-500">{EDITIONS.find((item) => item.id === edition)?.description}；版本目录为部分对应。</p>
-        </div>
+        </div>}
       </div>
 
       {/* 年级折叠目录树（自动只展示当前学科有课程的年级） */}
@@ -195,7 +201,7 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
                     className="px-2 py-0.5 rounded-md text-xs font-extrabold text-white"
                     style={{ backgroundColor: gMeta.badgeColor }}
                   >
-                    {activeSubject === 'physics' ? '物理' : gMeta.stage}
+                    {activeSubject === 'physics' ? '物理' : activeSubject === 'biology' ? '生物' : gMeta.stage}
                   </span>
                   <span className="font-bold text-sm text-slate-800">{gMeta.label}</span>
                   <span className="text-xs text-slate-400">({gradeModules.length}节可玩)</span>
